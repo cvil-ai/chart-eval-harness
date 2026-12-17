@@ -1,0 +1,61 @@
+{
+  "pipeline_name": "deepchart_sprint5_7978a05_calguard_c4d",
+  "mode": "live_end_to_end_zero_cache",
+  "runtime_hashes": {
+    "axis_numbers.py": "0ff25b4b9f75e44d7f271bc2408239021ea140efd0f9e2b7e4a3b178ee5d29d6",
+    "axis_ocr.py": "a2abb438042ac1dbf4156a14cea15d88d24021a3121259b2962df64f8b310332",
+    "axis_refinement.py": "d59ceda6fe499d91333f1728f49d353e3769e771e5794535a3370e711659755c",
+    "chart.py": "82ed55c574cc510c5b7e14107f52127200bb961b8254fa3051d3075af3b685d5",
+    "gemini_utils.py": "cdf87c89b2e854f0edc2740c4e2537e3029f00e860a1c030fd0450c6ad9658c1",
+    "guide_native_transport.py": "b8380dbaa71f0fd45d9a13768e6131ea901f0ac9839e663fa874abe5ba4f48a5",
+    "haiku_guide.py": "b8dbfb33ba248283ae48e92a902f9ecc81005f67ce1717b49690e14cc1de4234",
+    "inverse_renderer.py": "180e370e8dd6937d209a8584ef0c02c91fc07bf008dc4a25c143a614eb70064b",
+    "label_ocr.py": "505298dcd1a210fd0a6e9bee0c5e59b1e82f5771a93bf6e17f25723427249c6c",
+    "layout_detector.py": "ae08cd303ac73f7bd49438655de9509f8690862fb08e566ad40a5f12da469bfd",
+    "line_evidence.py": "f7760fef28f3194afa4ac5b91db9af2ff1d2cbb7f3215189d83bd34ceb5ce86a",
+    "line_strokes.py": "d14c5fd4484fa54b47351a64a049805ebd47a7a26418faa93f32421e31f6caa7",
+    "native/layout_onnx_model.json": "2975401efe738cef29832fb5d4686fca62246f013a905f1a0414d4623e7052d1",
+    "native/ocr_small_server.py": "c7ce4f2d15cb013b10c5bb961b9161828d2ff68f8bfb05d74518b78fffaa1442",
+    "stroke_axes.py": "9cd3fb544eef19f0819cfe6df581f620705cf0f785ea311fa4e2d2038efe2fbd",
+    "utils.py": "7a232b03d1af760ccdde9df3451c97649ce6b1f0b5e115d48c7143ce788e7ac2",
+    "axis_calibration.py": "4b52bd9eef9597b244aa09714d036d5c544fec8a54311d912b1a51ccaa01d7aa",
+    "_viterbi_fast.py": "c619436b7cb0fb69f6e426c6a8e5bff3a0a6a46a2f6ab6a9d532e7c066170eb6",
+    "_viterbi_fast.c": "1068fadd4c92e5eb94d10975757b73e199c5cfbdb7dbac8cef89b549431e99d3"
+  },
+  "python_version": "3.12.16",
+  "machine": "x86_64",
+  "workers": 8,
+  "omp_threads": 2,
+  "http_concurrency": 14,
+  "router_model": "gemini-2.5-flash",
+  "router_effort": "none",
+  "router_thinking_tokens_total": 0,
+  "n_pages": 121,
+  "n_charts_extracted": 256,
+  "n_labeled_reader_calls": 35,
+  "n_page_legend_resolver_calls": 11,
+  "n_guide_pct_rescaled_charts": 6,
+  "n_calibration_recoveries": 1,
+  "batch_wall_seconds": 104.363,
+  "throughput_pages_per_min": 69.56,
+  "page_latency_s": {
+    "mean": 11.605,
+    "median": 10.335,
+    "p95": 27.126,
+    "max": 35.021
+  },
+  "chart_latency_s": {
+    "mean": 4.339,
+    "median": 3.866,
+    "p95": 8.037
+  },
+  "api_cost_usd": {
+    "total": 0.42246,
+    "router_total": 0.309437,
+    "deepchart_total": 0.113022,
+    "labeled_reader_total": 0.013774,
+    "page_legend_resolver_total": 0.009761,
+    "mean_per_page": 0.003491,
+    "mean_per_chart": 0.00165
+  }
+}

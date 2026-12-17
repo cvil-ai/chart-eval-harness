@@ -1,0 +1,611 @@
+{
+  "dataset": "llamaindex/ParseBench-2",
+  "data_revision": "66b3830444683607d68ac247b4b0295e101dcc4c",
+  "pages": [
+    {
+      "page_id": "charts/05021ff2-en_p20",
+      "stem": "05021ff2-en_p20",
+      "document": "charts/05021ff2-en_p20.pdf"
+    },
+    {
+      "page_id": "charts/05021ff2-en_p21",
+      "stem": "05021ff2-en_p21",
+      "document": "charts/05021ff2-en_p21.pdf"
+    },
+    {
+      "page_id": "charts/05021ff2-en_p27",
+      "stem": "05021ff2-en_p27",
+      "document": "charts/05021ff2-en_p27.pdf"
+    },
+    {
+      "page_id": "charts/2024_Annual_Financial_Review_Upstream_FINAL_p10",
+      "stem": "2024_Annual_Financial_Review_Upstream_FINAL_p10",
+      "document": "charts/2024_Annual_Financial_Review_Upstream_FINAL_p10.pdf"
+    },
+    {
+      "page_id": "charts/2024_Annual_Financial_Review_Upstream_FINAL_p13",
+      "stem": "2024_Annual_Financial_Review_Upstream_FINAL_p13",
+      "document": "charts/2024_Annual_Financial_Review_Upstream_FINAL_p13.pdf"
+    },
+    {
+      "page_id": "charts/2024_Annual_Financial_Review_Upstream_FINAL_p28",
+      "stem": "2024_Annual_Financial_Review_Upstream_FINAL_p28",
+      "document": "charts/2024_Annual_Financial_Review_Upstream_FINAL_p28.pdf"
+    },
+    {
+      "page_id": "charts/2024_Annual_Financial_Review_Upstream_FINAL_p9",
+      "stem": "2024_Annual_Financial_Review_Upstream_FINAL_p9",
+      "document": "charts/2024_Annual_Financial_Review_Upstream_FINAL_p9.pdf"
+    },
+    {
+      "page_id": "charts/2024_healthatglance_rep_en_p45",
+      "stem": "2024_healthatglance_rep_en_p45",
+      "document": "charts/2024_healthatglance_rep_en_p45.pdf"
+    },
+    {
+      "page_id": "charts/2025-EIS_p62",
+      "stem": "2025-EIS_p62",
+      "document": "charts/2025-EIS_p62.pdf"
+    },
+    {
+      "page_id": "charts/2025-EIS_p64",
+      "stem": "2025-EIS_p64",
+      "document": "charts/2025-EIS_p64.pdf"
+    },
+    {
+      "page_id": "charts/2025-EIS_p67",
+      "stem": "2025-EIS_p67",
+      "document": "charts/2025-EIS_p67.pdf"
+    },
+    {
+      "page_id": "charts/2025-EIS_p69",
+      "stem": "2025-EIS_p69",
+      "document": "charts/2025-EIS_p69.pdf"
+    },
+    {
+      "page_id": "charts/2025-EIS_p71",
+      "stem": "2025-EIS_p71",
+      "document": "charts/2025-EIS_p71.pdf"
+    },
+    {
+      "page_id": "charts/5._ESM_Staff_Report_on_Comprehensive_Review_p36",
+      "stem": "5._ESM_Staff_Report_on_Comprehensive_Review_p36",
+      "document": "charts/5._ESM_Staff_Report_on_Comprehensive_Review_p36.pdf"
+    },
+    {
+      "page_id": "charts/5._ESM_Staff_Report_on_Comprehensive_Review_p8",
+      "stem": "5._ESM_Staff_Report_on_Comprehensive_Review_p8",
+      "document": "charts/5._ESM_Staff_Report_on_Comprehensive_Review_p8.pdf"
+    },
+    {
+      "page_id": "charts/5._ESM_Staff_Report_on_Comprehensive_Review_p9",
+      "stem": "5._ESM_Staff_Report_on_Comprehensive_Review_p9",
+      "document": "charts/5._ESM_Staff_Report_on_Comprehensive_Review_p9.pdf"
+    },
+    {
+      "page_id": "charts/89af4857-en_p15",
+      "stem": "89af4857-en_p15",
+      "document": "charts/89af4857-en_p15.pdf"
+    },
+    {
+      "page_id": "charts/BLK_AR24_p8",
+      "stem": "BLK_AR24_p8",
+      "document": "charts/BLK_AR24_p8.pdf"
+    },
+    {
+      "page_id": "charts/COM_2025_26_F1_COMMUNICATION_FROM_COMMISSION_TO_INST_EN_V10_P1_3877708_p19",
+      "stem": "COM_2025_26_F1_COMMUNICATION_FROM_COMMISSION_TO_INST_EN_V10_P1_3877708_p19",
+      "document": "charts/COM_2025_26_F1_COMMUNICATION_FROM_COMMISSION_TO_INST_EN_V10_P1_3877708_p19.pdf"
+    },
+    {
+      "page_id": "charts/COM_2025_26_F1_COMMUNICATION_FROM_COMMISSION_TO_INST_EN_V10_P1_3877708_p22",
+      "stem": "COM_2025_26_F1_COMMUNICATION_FROM_COMMISSION_TO_INST_EN_V10_P1_3877708_p22",
+      "document": "charts/COM_2025_26_F1_COMMUNICATION_FROM_COMMISSION_TO_INST_EN_V10_P1_3877708_p22.pdf"
+    },
+    {
+      "page_id": "charts/COM_2025_26_F1_COMMUNICATION_FROM_COMMISSION_TO_INST_EN_V10_P1_3877708_p4",
+      "stem": "COM_2025_26_F1_COMMUNICATION_FROM_COMMISSION_TO_INST_EN_V10_P1_3877708_p4",
+      "document": "charts/COM_2025_26_F1_COMMUNICATION_FROM_COMMISSION_TO_INST_EN_V10_P1_3877708_p4.pdf"
+    },
+    {
+      "page_id": "charts/Consultancy-in-Spain.-The-industry-in-figures-2024_p12",
+      "stem": "Consultancy-in-Spain.-The-industry-in-figures-2024_p12",
+      "document": "charts/Consultancy-in-Spain.-The-industry-in-figures-2024_p12.pdf"
+    },
+    {
+      "page_id": "charts/Consultancy-in-Spain.-The-industry-in-figures-2024_p15",
+      "stem": "Consultancy-in-Spain.-The-industry-in-figures-2024_p15",
+      "document": "charts/Consultancy-in-Spain.-The-industry-in-figures-2024_p15.pdf"
+    },
+    {
+      "page_id": "charts/Digital_News-Report_2022_p11",
+      "stem": "Digital_News-Report_2022_p11",
+      "document": "charts/Digital_News-Report_2022_p11.pdf"
+    },
+    {
+      "page_id": "charts/Digital_News-Report_2022_p12",
+      "stem": "Digital_News-Report_2022_p12",
+      "document": "charts/Digital_News-Report_2022_p12.pdf"
+    },
+    {
+      "page_id": "charts/Digital_News-Report_2022_p24",
+      "stem": "Digital_News-Report_2022_p24",
+      "document": "charts/Digital_News-Report_2022_p24.pdf"
+    },
+    {
+      "page_id": "charts/Digital_News-Report_2022_p42",
+      "stem": "Digital_News-Report_2022_p42",
+      "document": "charts/Digital_News-Report_2022_p42.pdf"
+    },
+    {
+      "page_id": "charts/Digital_News-Report_2022_p43",
+      "stem": "Digital_News-Report_2022_p43",
+      "document": "charts/Digital_News-Report_2022_p43.pdf"
+    },
+    {
+      "page_id": "charts/EnergyTechnologyPerspectives2024_p57",
+      "stem": "EnergyTechnologyPerspectives2024_p57",
+      "document": "charts/EnergyTechnologyPerspectives2024_p57.pdf"
+    },
+    {
+      "page_id": "charts/GWR-2024_Layout_E_RGB_Web_p75",
+      "stem": "GWR-2024_Layout_E_RGB_Web_p75",
+      "document": "charts/GWR-2024_Layout_E_RGB_Web_p75.pdf"
+    },
+    {
+      "page_id": "charts/Goldman_Sachs_BUY_report_p6",
+      "stem": "Goldman_Sachs_BUY_report_p6",
+      "document": "charts/Goldman_Sachs_BUY_report_p6.pdf"
+    },
+    {
+      "page_id": "charts/Quarterly-Sector-and-Investment-Research-Update-Q1-2025_p4",
+      "stem": "Quarterly-Sector-and-Investment-Research-Update-Q1-2025_p4",
+      "document": "charts/Quarterly-Sector-and-Investment-Research-Update-Q1-2025_p4.pdf"
+    },
+    {
+      "page_id": "charts/Renewables2025_1_p36",
+      "stem": "Renewables2025_1_p36",
+      "document": "charts/Renewables2025_1_p36.pdf"
+    },
+    {
+      "page_id": "charts/Renewables2025_1_p42",
+      "stem": "Renewables2025_1_p42",
+      "document": "charts/Renewables2025_1_p42.pdf"
+    },
+    {
+      "page_id": "charts/SIA_State-of-Industry-Report_2024_final_091124_p28",
+      "stem": "SIA_State-of-Industry-Report_2024_final_091124_p28",
+      "document": "charts/SIA_State-of-Industry-Report_2024_final_091124_p28.pdf"
+    },
+    {
+      "page_id": "charts/SSIF-Visa-Report_p6",
+      "stem": "SSIF-Visa-Report_p6",
+      "document": "charts/SSIF-Visa-Report_p6.pdf"
+    },
+    {
+      "page_id": "charts/She-figures_p88",
+      "stem": "She-figures_p88",
+      "document": "charts/She-figures_p88.pdf"
+    },
+    {
+      "page_id": "charts/Snapshot-of-Global-PV-Markets_2025_p25",
+      "stem": "Snapshot-of-Global-PV-Markets_2025_p25",
+      "document": "charts/Snapshot-of-Global-PV-Markets_2025_p25.pdf"
+    },
+    {
+      "page_id": "charts/TRS241_Web_p525",
+      "stem": "TRS241_Web_p525",
+      "document": "charts/TRS241_Web_p525.pdf"
+    },
+    {
+      "page_id": "charts/TSLA-Q3-2023-Update-3_p18",
+      "stem": "TSLA-Q3-2023-Update-3_p18",
+      "document": "charts/TSLA-Q3-2023-Update-3_p18.pdf"
+    },
+    {
+      "page_id": "charts/TSLA-Q3-2023-Update-3_p7",
+      "stem": "TSLA-Q3-2023-Update-3_p7",
+      "document": "charts/TSLA-Q3-2023-Update-3_p7.pdf"
+    },
+    {
+      "page_id": "charts/TSLA-Q4-2024-Update_p9",
+      "stem": "TSLA-Q4-2024-Update_p9",
+      "document": "charts/TSLA-Q4-2024-Update_p9.pdf"
+    },
+    {
+      "page_id": "charts/Taking-Stock-2025_p20",
+      "stem": "Taking-Stock-2025_p20",
+      "document": "charts/Taking-Stock-2025_p20.pdf"
+    },
+    {
+      "page_id": "charts/The_State_of_UK_Competition_Report_2024_p21",
+      "stem": "The_State_of_UK_Competition_Report_2024_p21",
+      "document": "charts/The_State_of_UK_Competition_Report_2024_p21.pdf"
+    },
+    {
+      "page_id": "charts/The_State_of_UK_Competition_Report_2024_p22",
+      "stem": "The_State_of_UK_Competition_Report_2024_p22",
+      "document": "charts/The_State_of_UK_Competition_Report_2024_p22.pdf"
+    },
+    {
+      "page_id": "charts/The_State_of_UK_Competition_Report_2024_p28",
+      "stem": "The_State_of_UK_Competition_Report_2024_p28",
+      "document": "charts/The_State_of_UK_Competition_Report_2024_p28.pdf"
+    },
+    {
+      "page_id": "charts/The_State_of_UK_Competition_Report_2024_p34",
+      "stem": "The_State_of_UK_Competition_Report_2024_p34",
+      "document": "charts/The_State_of_UK_Competition_Report_2024_p34.pdf"
+    },
+    {
+      "page_id": "charts/Treasury_Bulletin_2025_06_p13",
+      "stem": "Treasury_Bulletin_2025_06_p13",
+      "document": "charts/Treasury_Bulletin_2025_06_p13.pdf"
+    },
+    {
+      "page_id": "charts/VPEG6_SIV_Information_Memorandum__June_2025__p20",
+      "stem": "VPEG6_SIV_Information_Memorandum__June_2025__p20",
+      "document": "charts/VPEG6_SIV_Information_Memorandum__June_2025__p20.pdf"
+    },
+    {
+      "page_id": "charts/Whatnextfortheglobalcarindustry_p22",
+      "stem": "Whatnextfortheglobalcarindustry_p22",
+      "document": "charts/Whatnextfortheglobalcarindustry_p22.pdf"
+    },
+    {
+      "page_id": "charts/Whatnextfortheglobalcarindustry_p31",
+      "stem": "Whatnextfortheglobalcarindustry_p31",
+      "document": "charts/Whatnextfortheglobalcarindustry_p31.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p105",
+      "stem": "World_Inequality_Report_2026_p105",
+      "document": "charts/World_Inequality_Report_2026_p105.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p106",
+      "stem": "World_Inequality_Report_2026_p106",
+      "document": "charts/World_Inequality_Report_2026_p106.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p107",
+      "stem": "World_Inequality_Report_2026_p107",
+      "document": "charts/World_Inequality_Report_2026_p107.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p108",
+      "stem": "World_Inequality_Report_2026_p108",
+      "document": "charts/World_Inequality_Report_2026_p108.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p109",
+      "stem": "World_Inequality_Report_2026_p109",
+      "document": "charts/World_Inequality_Report_2026_p109.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p131",
+      "stem": "World_Inequality_Report_2026_p131",
+      "document": "charts/World_Inequality_Report_2026_p131.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p132",
+      "stem": "World_Inequality_Report_2026_p132",
+      "document": "charts/World_Inequality_Report_2026_p132.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p145",
+      "stem": "World_Inequality_Report_2026_p145",
+      "document": "charts/World_Inequality_Report_2026_p145.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p146",
+      "stem": "World_Inequality_Report_2026_p146",
+      "document": "charts/World_Inequality_Report_2026_p146.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p150",
+      "stem": "World_Inequality_Report_2026_p150",
+      "document": "charts/World_Inequality_Report_2026_p150.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p151",
+      "stem": "World_Inequality_Report_2026_p151",
+      "document": "charts/World_Inequality_Report_2026_p151.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p198",
+      "stem": "World_Inequality_Report_2026_p198",
+      "document": "charts/World_Inequality_Report_2026_p198.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p21",
+      "stem": "World_Inequality_Report_2026_p21",
+      "document": "charts/World_Inequality_Report_2026_p21.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p23",
+      "stem": "World_Inequality_Report_2026_p23",
+      "document": "charts/World_Inequality_Report_2026_p23.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p24",
+      "stem": "World_Inequality_Report_2026_p24",
+      "document": "charts/World_Inequality_Report_2026_p24.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p25",
+      "stem": "World_Inequality_Report_2026_p25",
+      "document": "charts/World_Inequality_Report_2026_p25.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p36",
+      "stem": "World_Inequality_Report_2026_p36",
+      "document": "charts/World_Inequality_Report_2026_p36.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p43",
+      "stem": "World_Inequality_Report_2026_p43",
+      "document": "charts/World_Inequality_Report_2026_p43.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p71",
+      "stem": "World_Inequality_Report_2026_p71",
+      "document": "charts/World_Inequality_Report_2026_p71.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p77",
+      "stem": "World_Inequality_Report_2026_p77",
+      "document": "charts/World_Inequality_Report_2026_p77.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p78",
+      "stem": "World_Inequality_Report_2026_p78",
+      "document": "charts/World_Inequality_Report_2026_p78.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p79",
+      "stem": "World_Inequality_Report_2026_p79",
+      "document": "charts/World_Inequality_Report_2026_p79.pdf"
+    },
+    {
+      "page_id": "charts/World_Inequality_Report_2026_p81",
+      "stem": "World_Inequality_Report_2026_p81",
+      "document": "charts/World_Inequality_Report_2026_p81.pdf"
+    },
+    {
+      "page_id": "charts/World_Manufacturing_Production_2024_Q3_p11",
+      "stem": "World_Manufacturing_Production_2024_Q3_p11",
+      "document": "charts/World_Manufacturing_Production_2024_Q3_p11.pdf"
+    },
+    {
+      "page_id": "charts/ac8b3538-en_p182",
+      "stem": "ac8b3538-en_p182",
+      "document": "charts/ac8b3538-en_p182.pdf"
+    },
+    {
+      "page_id": "charts/ac8b3538-en_p23",
+      "stem": "ac8b3538-en_p23",
+      "document": "charts/ac8b3538-en_p23.pdf"
+    },
+    {
+      "page_id": "charts/ac8b3538-en_p247",
+      "stem": "ac8b3538-en_p247",
+      "document": "charts/ac8b3538-en_p247.pdf"
+    },
+    {
+      "page_id": "charts/ac8b3538-en_p248",
+      "stem": "ac8b3538-en_p248",
+      "document": "charts/ac8b3538-en_p248.pdf"
+    },
+    {
+      "page_id": "charts/ac8b3538-en_p61",
+      "stem": "ac8b3538-en_p61",
+      "document": "charts/ac8b3538-en_p61.pdf"
+    },
+    {
+      "page_id": "charts/ac8b3538-en_p62",
+      "stem": "ac8b3538-en_p62",
+      "document": "charts/ac8b3538-en_p62.pdf"
+    },
+    {
+      "page_id": "charts/ac8b3538-en_p64",
+      "stem": "ac8b3538-en_p64",
+      "document": "charts/ac8b3538-en_p64.pdf"
+    },
+    {
+      "page_id": "charts/article_thebeatjun2025_p10",
+      "stem": "article_thebeatjun2025_p10",
+      "document": "charts/article_thebeatjun2025_p10.pdf"
+    },
+    {
+      "page_id": "charts/article_thebeatjun2025_p15",
+      "stem": "article_thebeatjun2025_p15",
+      "document": "charts/article_thebeatjun2025_p15.pdf"
+    },
+    {
+      "page_id": "charts/article_thebeatjun2025_p22",
+      "stem": "article_thebeatjun2025_p22",
+      "document": "charts/article_thebeatjun2025_p22.pdf"
+    },
+    {
+      "page_id": "charts/article_thebeatjun2025_p6",
+      "stem": "article_thebeatjun2025_p6",
+      "document": "charts/article_thebeatjun2025_p6.pdf"
+    },
+    {
+      "page_id": "charts/article_thebeatjun2025_p7",
+      "stem": "article_thebeatjun2025_p7",
+      "document": "charts/article_thebeatjun2025_p7.pdf"
+    },
+    {
+      "page_id": "charts/article_thebeatjun2025_p8",
+      "stem": "article_thebeatjun2025_p8",
+      "document": "charts/article_thebeatjun2025_p8.pdf"
+    },
+    {
+      "page_id": "charts/b263dc5d-en_p116",
+      "stem": "b263dc5d-en_p116",
+      "document": "charts/b263dc5d-en_p116.pdf"
+    },
+    {
+      "page_id": "charts/b3cd580a-3656-44ed-838a-5f2996ff6fc9_p26",
+      "stem": "b3cd580a-3656-44ed-838a-5f2996ff6fc9_p26",
+      "document": "charts/b3cd580a-3656-44ed-838a-5f2996ff6fc9_p26.pdf"
+    },
+    {
+      "page_id": "charts/b3cd580a-3656-44ed-838a-5f2996ff6fc9_p32",
+      "stem": "b3cd580a-3656-44ed-838a-5f2996ff6fc9_p32",
+      "document": "charts/b3cd580a-3656-44ed-838a-5f2996ff6fc9_p32.pdf"
+    },
+    {
+      "page_id": "charts/b3cd580a-3656-44ed-838a-5f2996ff6fc9_p49",
+      "stem": "b3cd580a-3656-44ed-838a-5f2996ff6fc9_p49",
+      "document": "charts/b3cd580a-3656-44ed-838a-5f2996ff6fc9_p49.pdf"
+    },
+    {
+      "page_id": "charts/cimquarterlychartbook2025q4-updated_p16",
+      "stem": "cimquarterlychartbook2025q4-updated_p16",
+      "document": "charts/cimquarterlychartbook2025q4-updated_p16.pdf"
+    },
+    {
+      "page_id": "charts/cimquarterlychartbook2025q4-updated_p17",
+      "stem": "cimquarterlychartbook2025q4-updated_p17",
+      "document": "charts/cimquarterlychartbook2025q4-updated_p17.pdf"
+    },
+    {
+      "page_id": "charts/employment_and_social_developments_in_europe_esde_2024_report_p100",
+      "stem": "employment_and_social_developments_in_europe_esde_2024_report_p100",
+      "document": "charts/employment_and_social_developments_in_europe_esde_2024_report_p100.pdf"
+    },
+    {
+      "page_id": "charts/employment_and_social_developments_in_europe_esde_2024_report_p21",
+      "stem": "employment_and_social_developments_in_europe_esde_2024_report_p21",
+      "document": "charts/employment_and_social_developments_in_europe_esde_2024_report_p21.pdf"
+    },
+    {
+      "page_id": "charts/employment_and_social_developments_in_europe_esde_2024_report_p40",
+      "stem": "employment_and_social_developments_in_europe_esde_2024_report_p40",
+      "document": "charts/employment_and_social_developments_in_europe_esde_2024_report_p40.pdf"
+    },
+    {
+      "page_id": "charts/employment_and_social_developments_in_europe_esde_2024_report_p41",
+      "stem": "employment_and_social_developments_in_europe_esde_2024_report_p41",
+      "document": "charts/employment_and_social_developments_in_europe_esde_2024_report_p41.pdf"
+    },
+    {
+      "page_id": "charts/employment_and_social_developments_in_europe_esde_2024_report_p46",
+      "stem": "employment_and_social_developments_in_europe_esde_2024_report_p46",
+      "document": "charts/employment_and_social_developments_in_europe_esde_2024_report_p46.pdf"
+    },
+    {
+      "page_id": "charts/employment_and_social_developments_in_europe_esde_2024_report_p50",
+      "stem": "employment_and_social_developments_in_europe_esde_2024_report_p50",
+      "document": "charts/employment_and_social_developments_in_europe_esde_2024_report_p50.pdf"
+    },
+    {
+      "page_id": "charts/employment_and_social_developments_in_europe_esde_2024_report_p55",
+      "stem": "employment_and_social_developments_in_europe_esde_2024_report_p55",
+      "document": "charts/employment_and_social_developments_in_europe_esde_2024_report_p55.pdf"
+    },
+    {
+      "page_id": "charts/employment_and_social_developments_in_europe_esde_2024_report_p56",
+      "stem": "employment_and_social_developments_in_europe_esde_2024_report_p56",
+      "document": "charts/employment_and_social_developments_in_europe_esde_2024_report_p56.pdf"
+    },
+    {
+      "page_id": "charts/employment_and_social_developments_in_europe_esde_2024_report_p58",
+      "stem": "employment_and_social_developments_in_europe_esde_2024_report_p58",
+      "document": "charts/employment_and_social_developments_in_europe_esde_2024_report_p58.pdf"
+    },
+    {
+      "page_id": "charts/employment_and_social_developments_in_europe_esde_2024_report_p65",
+      "stem": "employment_and_social_developments_in_europe_esde_2024_report_p65",
+      "document": "charts/employment_and_social_developments_in_europe_esde_2024_report_p65.pdf"
+    },
+    {
+      "page_id": "charts/employment_and_social_developments_in_europe_esde_2024_report_p74",
+      "stem": "employment_and_social_developments_in_europe_esde_2024_report_p74",
+      "document": "charts/employment_and_social_developments_in_europe_esde_2024_report_p74.pdf"
+    },
+    {
+      "page_id": "charts/employment_and_social_developments_in_europe_esde_2024_report_p84",
+      "stem": "employment_and_social_developments_in_europe_esde_2024_report_p84",
+      "document": "charts/employment_and_social_developments_in_europe_esde_2024_report_p84.pdf"
+    },
+    {
+      "page_id": "charts/employment_and_social_developments_in_europe_esde_2024_report_p87",
+      "stem": "employment_and_social_developments_in_europe_esde_2024_report_p87",
+      "document": "charts/employment_and_social_developments_in_europe_esde_2024_report_p87.pdf"
+    },
+    {
+      "page_id": "charts/employment_and_social_developments_in_europe_esde_2024_report_p89",
+      "stem": "employment_and_social_developments_in_europe_esde_2024_report_p89",
+      "document": "charts/employment_and_social_developments_in_europe_esde_2024_report_p89.pdf"
+    },
+    {
+      "page_id": "charts/employment_and_social_developments_in_europe_esde_2024_report_p90",
+      "stem": "employment_and_social_developments_in_europe_esde_2024_report_p90",
+      "document": "charts/employment_and_social_developments_in_europe_esde_2024_report_p90.pdf"
+    },
+    {
+      "page_id": "charts/investing-in-education-2025-NC0125093ENN-1_p13",
+      "stem": "investing-in-education-2025-NC0125093ENN-1_p13",
+      "document": "charts/investing-in-education-2025-NC0125093ENN-1_p13.pdf"
+    },
+    {
+      "page_id": "charts/investing-in-education-2025-NC0125093ENN-1_p14",
+      "stem": "investing-in-education-2025-NC0125093ENN-1_p14",
+      "document": "charts/investing-in-education-2025-NC0125093ENN-1_p14.pdf"
+    },
+    {
+      "page_id": "charts/m-trends-2025-en_p41",
+      "stem": "m-trends-2025-en_p41",
+      "document": "charts/m-trends-2025-en_p41.pdf"
+    },
+    {
+      "page_id": "charts/natural-catastrophe-and-climate-report-2023_p41",
+      "stem": "natural-catastrophe-and-climate-report-2023_p41",
+      "document": "charts/natural-catastrophe-and-climate-report-2023_p41.pdf"
+    },
+    {
+      "page_id": "charts/natural-catastrophe-and-climate-report-q3-2025_p23",
+      "stem": "natural-catastrophe-and-climate-report-q3-2025_p23",
+      "document": "charts/natural-catastrophe-and-climate-report-q3-2025_p23.pdf"
+    },
+    {
+      "page_id": "charts/pdf_d2e0103f64cd_p29",
+      "stem": "pdf_d2e0103f64cd_p29",
+      "document": "charts/pdf_d2e0103f64cd_p29.pdf"
+    },
+    {
+      "page_id": "charts/sri-sigma-natural-catastrophes-1-2025_p19",
+      "stem": "sri-sigma-natural-catastrophes-1-2025_p19",
+      "document": "charts/sri-sigma-natural-catastrophes-1-2025_p19.pdf"
+    },
+    {
+      "page_id": "charts/tdr2023ch1_en_p19",
+      "stem": "tdr2023ch1_en_p19",
+      "document": "charts/tdr2023ch1_en_p19.pdf"
+    },
+    {
+      "page_id": "charts/tdr2023ch1_en_p22",
+      "stem": "tdr2023ch1_en_p22",
+      "document": "charts/tdr2023ch1_en_p22.pdf"
+    },
+    {
+      "page_id": "charts/tdr2023ch1_en_p5",
+      "stem": "tdr2023ch1_en_p5",
+      "document": "charts/tdr2023ch1_en_p5.pdf"
+    },
+    {
+      "page_id": "charts/timevalue_p9",
+      "stem": "timevalue_p9",
+      "document": "charts/timevalue_p9.pdf"
+    },
+    {
+      "page_id": "charts/tsla-20241231-gen_p34",
+      "stem": "tsla-20241231-gen_p34",
+      "document": "charts/tsla-20241231-gen_p34.pdf"
+    }
+  ]
+}

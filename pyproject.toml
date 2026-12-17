@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "chart-eval-harness"
+version = "0.1.0"
+description = "Open-source reproducible evaluation harness for chart-to-data extraction: ParseBench 2 pure-line (121 PDFs) and Scientific Styles of190 (190 charts, CC BY 4.0) — by Cambridge Visual Intelligence Labs (CVIL)."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+  { name = "Cambridge Visual Intelligence Labs (CVIL)", email = "developers@cvil.ai" }
+]
+keywords = [
+  "chart-extraction",
+  "benchmark",
+  "parsebench",
+  "chartinfo",
+  "plot-digitizer",
+  "deepchart",
+  "cvil",
+  "evaluation",
+]
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "httpx>=0.27,<1",
+  "beautifulsoup4>=4.12",
+  "lxml>=5.0",
+  "rapidfuzz>=3.0",
+]
+
+[project.optional-dependencies]
+live = ["deepchart>=0.2.0,<1"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+chart-eval = "chart_eval_harness.cli:main"
+
+[project.urls]
+Homepage = "https://cvil.ai/benchmarks"
+Documentation = "https://cvil.ai/deepchart"
+Repository = "https://github.com/cvil-ai/chart-eval-harness"
+Pricing = "https://cvil.ai/pricing.json"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/chart_eval_harness"]
