@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "chart-eval-harness"
-version = "0.1.0"
+version = "0.2.0"
 description = "Open-source reproducible evaluation harness for chart-to-data extraction: ParseBench 2 pure-line (121 PDFs) and Scientific Styles of190 (190 charts, CC BY 4.0) — by Cambridge Visual Intelligence Labs (CVIL)."
 readme = "README.md"
 license = "MIT"

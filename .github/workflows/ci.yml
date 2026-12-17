@@ -19,5 +19,7 @@ jobs:
         run: pytest -v tests/
       - name: Reproduce DeepChart 9/Dec (7978a05) on of190 (190 charts)
         run: chart-eval reproduce-of190 --workers 4 --assert-expected
+      - name: Reproduce live document parser runs on of190 (LlamaParse, Extend, Pulse)
+        run: chart-eval reproduce-parsers-of190 --workers 4 --assert-expected
       - name: Reproduce DeepChart 9/Dec (7978a05) on ParseBench 2 pure_line_121 (unmodified chart_next.py)
         run: chart-eval reproduce-pb2 --assert-expected

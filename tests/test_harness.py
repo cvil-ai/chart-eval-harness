@@ -68,3 +68,78 @@ def test_of190_subset_reproduces_cleanly() -> None:
     report = evaluate_predictions_file(subset_dir, pred_path, workers=1, verify_hashes=True)
     assert report["valid"] == 5
     assert report["summary"]["chartinfo_pct_mean"] > 90.0
+
+
+def test_fair_parser_adapters_calendar_tidy_and_html_tables() -> None:
+    # 1. Calendar MM:SS anchored strictly to parser's own origin header (zero GT peeking)
+    mmss_html = (
+        "<figure type='chart'><caption>Time (UTC; origin 2025-01-06 09:30:00)</caption>"
+        "<data><table><thead><tr><th>Time</th><th>Disp (mm)</th></tr></thead>"
+        "<tbody><tr><td>30:00</td><td>1.0</td></tr><tr><td>30:02</td><td>-0.25</td></tr></tbody></table></data>"
+        "</figure>"
+        "<table><tr><td>Stray legend</td><td>Ignored</td></tr><tr><td>1</td><td>2</td></tr></table>"
+    )
+    res_mmss = parse_table_to_series(mmss_html)
+    assert len(res_mmss["series"]) == 1
+    assert res_mmss["series"][0]["segments"][0] == [
+        {"x": "2025-01-06T09:30:00+00:00", "y": 1.0},
+        {"x": "2025-01-06T09:30:02+00:00", "y": -0.25},
+    ]
+
+    # 2. Long/tidy format `Series | X | Y | Notes` + European decimal comma
+    long_html = (
+        "<table><thead><tr><th>Series</th><th>Prob</th><th>Density</th><th>Notes</th></tr></thead>"
+        "<tbody>"
+        "<tr><th>Alpha</th><td>0,1</td><td>3.2</td><td>peak</td></tr>"
+        "<tr><th>Alpha</th><td>0,2</td><td>1.7</td><td>decay</td></tr>"
+        "</tbody></table>"
+    )
+    res_long = parse_table_to_series(long_html)
+    assert len(res_long["series"]) == 1
+    assert res_long["series"][0]["label"] == "Alpha"
+    assert res_long["series"][0]["segments"][0] == [{"x": 0.1, "y": 3.2}, {"x": 0.2, "y": 1.7}]
+
+    # 3. Multi-row HTML thead with colspan/rowspan + X | Series | Y + DD Mon YYYY
+    span_html = (
+        "<table><thead>"
+        "<tr><th rowspan='2'>X</th><th colspan='2'>Acc (%)</th></tr>"
+        "<tr><th>S1</th><th>S2</th></tr></thead>"
+        "<tbody><tr><td>1</td><td>10</td><td>20</td></tr><tr><td>2</td><td>30</td><td>40</td></tr></tbody></table>"
+    )
+    res_span = parse_table_to_series(span_html)
+    assert len(res_span["series"]) == 2
+
+    xsy_html = (
+        "<table><thead><tr><th>Date</th><th>Series</th><th>Rate</th></tr></thead>"
+        "<tbody>"
+        "<tr><td>≈ 6 Jan 2025</td><td>65% transmission reduction</td><td>20.4</td></tr>"
+        "<tr><td>≈ 21 Jan 2025</td><td>65% transmission reduction</td><td>19.6</td></tr>"
+        "</tbody></table>"
+    )
+    res_xsy = parse_table_to_series(xsy_html)
+    assert len(res_xsy["series"]) == 1
+    assert res_xsy["series"][0]["label"] == "65% transmission reduction"
+    assert res_xsy["series"][0]["segments"][0][0]["x"] == "2025-01-06T00:00:00+00:00"
+
+    # 4. Header scale multiplier `(RMS error, e-03)` & right-axis `y2` hint
+    dual_html = (
+        "<table><thead><tr><th>Time (UTC; origin 2025-01-06 09:30:00)</th>"
+        "<th>Flow, left axis</th><th>Rain, right axis</th></tr></thead>"
+        "<tbody><tr><td>Mon 18:00</td><td>3.0</td><td>1.0</td></tr>"
+        "<tr><td>Tue 00:00</td><td>6.5</td><td>4.0</td></tr></tbody></table>"
+    )
+    res_dual = parse_table_to_series(dual_html)
+    assert [s["axis"] for s in res_dual["series"]] == ["y", "y2"]
+    assert res_dual["series"][0]["segments"][0][0]["x"] == "2025-01-06T18:00:00+00:00"
+    assert res_dual["series"][0]["segments"][0][1]["x"] == "2025-01-07T00:00:00+00:00"
+
+
+def test_competitor_parsers_leaderboard_and_archives_present() -> None:
+    of_dir = DATA / "of190"
+    lb = json.loads((of_dir / "parsers_leaderboard.json").read_text(encoding="utf-8"))
+    providers = [s["provider"] for s in lb["systems"]]
+    assert providers == ["deepchart", "llamaparse", "extend", "pulse"]
+    for sys_entry in lb["systems"]:
+        p = of_dir / sys_entry["predictions_file"]
+        assert p.is_file(), f"Missing archived predictions: {p}"
+        assert sys_entry["n_charts"] == 190

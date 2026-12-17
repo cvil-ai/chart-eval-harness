@@ -12,7 +12,7 @@ from chart_eval_harness.of190.evaluate import (
     evaluate_predictions_file,
     run_live_deepchart_of190,
 )
-from chart_eval_harness.of190.parser_adapters import run_provider_of190
+from chart_eval_harness.of190.parser_adapters import reparse_raw_dir, run_provider_of190
 from chart_eval_harness.parsebench2.reproduce import reproduce_parsebench2
 from chart_eval_harness.parsebench2.run_live import run_live_parsebench2
 
@@ -66,6 +66,17 @@ def main(argv: list[str] | None = None) -> int:
     p_parser.add_argument("--provider", required=True, choices=["reducto", "llamaparse", "extend", "pulse", "graph2table"])
     p_parser.add_argument("--out", type=Path, required=True)
     p_parser.add_argument("--limit", type=int, default=None)
+    p_parser.add_argument("--concurrency", type=int, default=6)
+    p_parser.add_argument("--raw-dir", type=Path, default=None)
+
+    p_reparse = sub.add_parser("reparse-parser-of190", help="Offline re-parse saved raw vendor responses into harness predictions JSON.")
+    p_reparse.add_argument("--provider", required=True, choices=["reducto", "llamaparse", "extend", "pulse", "graph2table"])
+    p_reparse.add_argument("--raw-dir", type=Path, required=True)
+    p_reparse.add_argument("--out", type=Path, required=True)
+
+    p_rep_parsers = sub.add_parser("reproduce-parsers-of190", help="Reproduce all committed live document parser runs on of190 (LlamaParse, Extend, Pulse).")
+    p_rep_parsers.add_argument("--workers", type=int, default=4)
+    p_rep_parsers.add_argument("--assert-expected", action="store_true", help="Exit non-zero if any parser score drifts from parsers_leaderboard.json.")
 
     args = parser.parse_args(argv)
     data_root = args.data_root or (_default_repo_root() / "data")
@@ -130,7 +141,44 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "run-parser-of190":
-        run_provider_of190(args.provider, data_root / "of190", args.out, limit=args.limit)
+        run_provider_of190(
+            args.provider,
+            data_root / "of190",
+            args.out,
+            limit=args.limit,
+            concurrency=args.concurrency,
+            raw_dir=args.raw_dir,
+        )
+        return 0
+
+    if args.command == "reparse-parser-of190":
+        doc = reparse_raw_dir(args.provider, data_root / "of190", args.raw_dir, args.out)
+        print(f"Reparsed {args.provider}: {doc['n_charts']} charts ({doc['n_errors']} errors, {doc['n_empty_series']} empty) -> {args.out}")
+        return 0
+
+    if args.command == "reproduce-parsers-of190":
+        of_dir = data_root / "of190"
+        lb = json.loads((of_dir / "parsers_leaderboard.json").read_text(encoding="utf-8"))
+        print("=== Document Parsers on Scientific Styles of190 (190 charts, CC BY 4.0) ===")
+        print(f"{'System':44s}  {'Valid':>7}  {'CI':>6}  {'Med':>6}  {'F1@5':>6}  {'F1@10':>6}  {'NMAE':>7}  {'Lat':>6}  {'List$':>7}")
+        for entry in lb["systems"]:
+            if entry["provider"] == "deepchart":
+                continue
+            pred_path = of_dir / entry["predictions_file"]
+            report = evaluate_predictions_file(of_dir, pred_path, workers=args.workers, verify_hashes=False)
+            s = report["summary"]
+            print(
+                f"{entry['label']:44s}  {report['valid']:3d}/190  {s['chartinfo_pct_mean']:5.2f}%  "
+                f"{s['chartinfo_pct_median']:5.2f}%  {s['f1_h5_pct_mean']:5.2f}%  {s['f1_h10_pct_mean']:5.2f}%  "
+                f"{s['nmae_penalized_pct_mean']:6.3f}%  {entry['mean_latency_s']:5.2f}s  ${entry['list_usd_per_image']:.4f}"
+            )
+            if args.assert_expected:
+                for k in ("chartinfo_pct_mean", "chartinfo_pct_median", "f1_h5_pct_mean", "f1_h10_pct_mean", "nmae_penalized_pct_mean"):
+                    if abs(s[k] - entry[k]) > 0.02:
+                        print(f"ASSERTION FAILED ({entry['provider']}): {k}={s[k]} != expected {entry[k]}", file=sys.stderr)
+                        return 1
+        if args.assert_expected:
+            print("EXPECTED_PARSERS_OF190_PARITY: OK")
         return 0
 
     return 1

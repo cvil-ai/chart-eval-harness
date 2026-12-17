@@ -1,0 +1,300 @@
+{
+  "benchmark": "scientific-styles-of190",
+  "license": "CC-BY-4.0",
+  "run_date": "2026-12-17",
+  "methodology": "All external document parsers were run live on all 190 native PNGs of of190 on 2026-12-17 using each vendor's highest specialized chart-extraction tier/mode. Vendor tables/JSON were converted to {series: [...]} using a single zero-GT-leakage deterministic parser (parser_adapters.py) that resolves relative calendar ticks strictly against the UTC origin printed inside each vendor's own response, supports wide, transposed, and tidy long-format tables, HTML colspan/rowspan headers, European decimal commas, header scale factors, and dual-Y hints. Reducto was excluded from this run because platform.reducto.ai was unavailable during the 2026-12-17 benchmark window.",
+  "systems": [
+    {
+      "id": "deepchart-20261209",
+      "provider": "deepchart",
+      "label": "DeepChart 9/Dec (7978a05)",
+      "predictions_file": "predictions/deepchart_7978a05.json.gz",
+      "request_spec": "DeepChart 9/Dec (commit 7978a05, pure-CPU c4d-standard-16; live API: POST https://api.cvil.ai/v1/extract)",
+      "run_date": "2026-12-09",
+      "n_charts": 190,
+      "valid": 190,
+      "n_errors": 0,
+      "n_empty_series": 0,
+      "chartinfo_pct_mean": 96.4,
+      "chartinfo_pct_median": 99.28,
+      "f1_h5_pct_mean": 94.68,
+      "f1_h10_pct_mean": 97.46,
+      "nmae_penalized_pct_mean": 0.684,
+      "coverage_pct_mean": 99.8,
+      "mean_latency_s": 2.49,
+      "median_latency_s": 2.38,
+      "p95_latency_s": 4.1,
+      "total_credits": 190.0,
+      "list_usd_per_image": 0.003,
+      "cogs_usd_per_image": 0.000386,
+      "pricing_note": "$0.0030 list ($0.00039 COGS; $0 on failures)",
+      "subgroups": {
+        "1_to_2_series": {
+          "n": 106,
+          "chartinfo_pct_mean": 96.62,
+          "f1_h5_pct_mean": 94.97
+        },
+        "multi_series_3plus": {
+          "n": 84,
+          "chartinfo_pct_mean": 96.13,
+          "f1_h5_pct_mean": 94.32
+        },
+        "log_axis": {
+          "n": 58,
+          "chartinfo_pct_mean": 97.18,
+          "f1_h5_pct_mean": 93.91
+        },
+        "calendar_x": {
+          "n": 47,
+          "chartinfo_pct_mean": 94.84,
+          "f1_h5_pct_mean": 94.65
+        },
+        "dual_y": {
+          "n": 2,
+          "chartinfo_pct_mean": 97.86,
+          "f1_h5_pct_mean": 99.54
+        }
+      }
+    },
+    {
+      "id": "llamaparse_v2_agentic_plus",
+      "provider": "llamaparse",
+      "label": "LlamaParse (Agentic Plus v2)",
+      "predictions_file": "predictions/llamaparse_v2_agentic_plus.json.gz",
+      "request_spec": "POST /api/v1/beta/files + POST /api/v2/parse {tier:'agentic_plus', version:'latest', processing_options:{specialized_chart_parsing:'agentic_plus'}}",
+      "run_date": "2026-12-17",
+      "n_charts": 190,
+      "valid": 190,
+      "n_errors": 0,
+      "n_empty_series": 1,
+      "chartinfo_pct_mean": 83.1,
+      "chartinfo_pct_median": 91.78,
+      "f1_h5_pct_mean": 47.44,
+      "f1_h10_pct_mean": 57.5,
+      "nmae_penalized_pct_mean": 16.219,
+      "coverage_pct_mean": 87.81,
+      "mean_latency_s": 21.86,
+      "median_latency_s": 21.5,
+      "p95_latency_s": 32.04,
+      "total_credits": 4750.0,
+      "list_usd_per_image": 0.0375,
+      "pricing_note": "25 credits/page ($0.0375 list)",
+      "head_to_head_vs_deepchart": {
+        "deepchart_wins": 153,
+        "competitor_wins": 10,
+        "ties_within_0_5pp": 27,
+        "top_competitor_wins": [
+          {
+            "chart_id": "style--mat-integral-01--r009--a",
+            "competitor_ci": 75.04,
+            "deepchart_ci": 54.23,
+            "delta_pp": 20.81
+          },
+          {
+            "chart_id": "style--01-mesh-convergence--r003--a",
+            "competitor_ci": 81.76,
+            "deepchart_ci": 70.64,
+            "delta_pp": 11.12
+          },
+          {
+            "chart_id": "style--audit-gini-uncertainty--r003--b",
+            "competitor_ci": 95.89,
+            "deepchart_ci": 92.03,
+            "delta_pp": 3.86
+          },
+          {
+            "chart_id": "style--audit-work-precision--r001--a",
+            "competitor_ci": 98.86,
+            "deepchart_ci": 95.18,
+            "delta_pp": 3.68
+          },
+          {
+            "chart_id": "style--phy-frequency-02--r004--b",
+            "competitor_ci": 96.77,
+            "deepchart_ci": 93.34,
+            "delta_pp": 3.42
+          }
+        ]
+      },
+      "subgroups": {
+        "1_to_2_series": {
+          "n": 106,
+          "chartinfo_pct_mean": 84.79,
+          "f1_h5_pct_mean": 49.2
+        },
+        "multi_series_3plus": {
+          "n": 84,
+          "chartinfo_pct_mean": 80.97,
+          "f1_h5_pct_mean": 45.22
+        },
+        "log_axis": {
+          "n": 58,
+          "chartinfo_pct_mean": 81.5,
+          "f1_h5_pct_mean": 46.14
+        },
+        "calendar_x": {
+          "n": 47,
+          "chartinfo_pct_mean": 75.83,
+          "f1_h5_pct_mean": 31.35
+        },
+        "dual_y": {
+          "n": 2,
+          "chartinfo_pct_mean": 88.39,
+          "f1_h5_pct_mean": 21.42
+        }
+      }
+    },
+    {
+      "id": "extend_2_5_perf_chart",
+      "provider": "extend",
+      "label": "Extend 2.5 (Parse Performance + Adv. Chart)",
+      "predictions_file": "predictions/extend_2_5_perf_chart.json.gz",
+      "request_spec": "POST https://api.extend.ai/parse (x-extend-api-version: 2026-02-09) {engine:'parse_performance', engineVersion:'latest', blockOptions:{figures:{enabled:true, advancedChartExtractionEnabled:true}}}",
+      "run_date": "2026-12-17",
+      "n_charts": 190,
+      "valid": 190,
+      "n_errors": 0,
+      "n_empty_series": 3,
+      "chartinfo_pct_mean": 81.8,
+      "chartinfo_pct_median": 92.21,
+      "f1_h5_pct_mean": 44.49,
+      "f1_h10_pct_mean": 58.0,
+      "nmae_penalized_pct_mean": 11.095,
+      "coverage_pct_mean": 93.02,
+      "mean_latency_s": 5.68,
+      "median_latency_s": 5.16,
+      "p95_latency_s": 8.56,
+      "total_credits": 190.0,
+      "list_usd_per_image": 0.01,
+      "pricing_note": "1 credit/page ($0.0100 list)",
+      "head_to_head_vs_deepchart": {
+        "deepchart_wins": 166,
+        "competitor_wins": 7,
+        "ties_within_0_5pp": 17,
+        "top_competitor_wins": [
+          {
+            "chart_id": "style--mat-approx-02--r003--a",
+            "competitor_ci": 88.95,
+            "deepchart_ci": 82.27,
+            "delta_pp": 6.67
+          },
+          {
+            "chart_id": "style--mat-approx-01--r002--a",
+            "competitor_ci": 94.29,
+            "deepchart_ci": 88.26,
+            "delta_pp": 6.03
+          },
+          {
+            "chart_id": "style--audit-overload-recovery--r005--b",
+            "competitor_ci": 81.87,
+            "deepchart_ci": 77.53,
+            "delta_pp": 4.34
+          },
+          {
+            "chart_id": "style--audit-gini-uncertainty--r003--b",
+            "competitor_ci": 95.97,
+            "deepchart_ci": 92.03,
+            "delta_pp": 3.94
+          },
+          {
+            "chart_id": "style--audit-income-tail-ccdf--r012--a",
+            "competitor_ci": 95.3,
+            "deepchart_ci": 92.33,
+            "delta_pp": 2.97
+          }
+        ]
+      },
+      "subgroups": {
+        "1_to_2_series": {
+          "n": 106,
+          "chartinfo_pct_mean": 84.67,
+          "f1_h5_pct_mean": 46.9
+        },
+        "multi_series_3plus": {
+          "n": 84,
+          "chartinfo_pct_mean": 78.18,
+          "f1_h5_pct_mean": 41.45
+        },
+        "log_axis": {
+          "n": 58,
+          "chartinfo_pct_mean": 76.76,
+          "f1_h5_pct_mean": 36.65
+        },
+        "calendar_x": {
+          "n": 47,
+          "chartinfo_pct_mean": 75.62,
+          "f1_h5_pct_mean": 29.92
+        },
+        "dual_y": {
+          "n": 2,
+          "chartinfo_pct_mean": 81.86,
+          "f1_h5_pct_mean": 13.85
+        }
+      }
+    },
+    {
+      "id": "pulse_ultra2_charts",
+      "provider": "pulse",
+      "label": "Pulse (Ultra-2 + /charts)",
+      "predictions_file": "predictions/pulse_ultra2_charts.json.gz",
+      "request_spec": "POST https://api.runpulse.com/parse (Pulse-Version: 2, model:'ultra-2', figures.describe:['all']) + POST /charts + GET /charts/{id}/result",
+      "run_date": "2026-12-17",
+      "n_charts": 190,
+      "valid": 175,
+      "n_errors": 0,
+      "n_empty_series": 30,
+      "chartinfo_pct_mean": 38.88,
+      "chartinfo_pct_median": 24.66,
+      "f1_h5_pct_mean": 24.16,
+      "f1_h10_pct_mean": 27.84,
+      "nmae_penalized_pct_mean": 62.567,
+      "coverage_pct_mean": 45.19,
+      "mean_latency_s": 13.62,
+      "median_latency_s": 12.86,
+      "p95_latency_s": 21.13,
+      "total_credits": 382.0,
+      "list_usd_per_image": 0.03016,
+      "pricing_note": "2 credits/img: /parse + /charts ($0.0302 list)",
+      "head_to_head_vs_deepchart": {
+        "deepchart_wins": 174,
+        "competitor_wins": 1,
+        "ties_within_0_5pp": 15,
+        "top_competitor_wins": [
+          {
+            "chart_id": "style--phy-frequency-02--r004--b",
+            "competitor_ci": 94.09,
+            "deepchart_ci": 93.34,
+            "delta_pp": 0.75
+          }
+        ]
+      },
+      "subgroups": {
+        "1_to_2_series": {
+          "n": 106,
+          "chartinfo_pct_mean": 41.19,
+          "f1_h5_pct_mean": 27.39
+        },
+        "multi_series_3plus": {
+          "n": 84,
+          "chartinfo_pct_mean": 35.96,
+          "f1_h5_pct_mean": 20.09
+        },
+        "log_axis": {
+          "n": 58,
+          "chartinfo_pct_mean": 29.12,
+          "f1_h5_pct_mean": 16.05
+        },
+        "calendar_x": {
+          "n": 47,
+          "chartinfo_pct_mean": 28.58,
+          "f1_h5_pct_mean": 10.46
+        },
+        "dual_y": {
+          "n": 2,
+          "chartinfo_pct_mean": 18.58,
+          "f1_h5_pct_mean": 4.42
+        }
+      }
+    }
+  ]
+}

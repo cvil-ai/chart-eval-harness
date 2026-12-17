@@ -19,7 +19,10 @@ pip install -e ".[dev]"
 # 1) Reproduce Scientific Styles `of190` (190 charts, CC BY 4.0) offline — verifies SHA-256 + scores
 chart-eval reproduce-of190 --workers 4 --assert-expected
 
-# 2) Reproduce ParseBench 2 `pure_line_121` (121 PDFs, 254 pure-line charts) with unmodified upstream `chart_next.py`
+# 2) Reproduce live Document Parser runs (LlamaParse v2, Extend 2.5, Pulse Ultra-2) on `of190`
+chart-eval reproduce-parsers-of190 --workers 4 --assert-expected
+
+# 3) Reproduce ParseBench 2 `pure_line_121` (121 PDFs, 254 pure-line charts) with unmodified upstream `chart_next.py`
 chart-eval reproduce-pb2 --assert-expected
 ```
 
@@ -46,7 +49,28 @@ Evaluated strictly blind (raster PDF pages only; zero access to `charts.jsonl`) 
 
 ---
 
-## 2. Scientific Styles `of190` (190 Scientific Charts — CC BY 4.0)
+## 2. Document Parsers Head-to-Head on `of190` (Live API Run, 2026-12-17)
+
+On **2026-12-17**, we ran the three leading document-parser APIs with specialized chart extraction live on all **190 native PNGs** of `of190` using each vendor's highest chart-parsing configuration. All archived predictions live in `data/of190/predictions/` and are CI-verified via `chart-eval reproduce-parsers-of190 --assert-expected`.
+
+| System | Valid | ChartInfo Mean | Median | Cont. F1 (h=5) | Cont. F1 (h=10) | Penalized NMAE | Coverage | Mean Latency | List Price / Img | Head-to-Head vs DeepChart |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **DeepChart 9/Dec (`7978a05`)** | **190/190** | **96.40%** | **99.28%** | **94.68%** | **97.46%** | **0.684%** | **99.80%** | **2.49 s** | **`$0.0030`** *(COGS `$0.00039`)* | — |
+| **LlamaParse (Agentic Plus v2)** | 190/190 | 83.10% | 91.78% | 47.44% | 57.50% | 16.219% | 87.81% | 21.86 s | `$0.0375` *(25 credits)* | DeepChart **153–10** (27 ties) |
+| **Extend 2.5 (Perf + Adv. Chart)** | 190/190 | 81.80% | 92.21% | 44.49% | 58.00% | 11.095% | 93.02% | 5.68 s | `$0.0100` *(1 credit)* | DeepChart **166–7** (17 ties) |
+| **Pulse (Ultra-2 + `/charts`)** | 175/190 | 38.88% | 24.66% | 24.16% | 27.84% | 62.567% | 45.19% | 13.62 s | `$0.0302` *(2 credits)* | DeepChart **174–1** (15 ties) |
+
+- **Exact vendor configurations tested:**
+  - **LlamaParse v2:** `POST /api/v2/parse` with `tier="agentic_plus"`, `version="latest"`, `processing_options={"specialized_chart_parsing": "agentic_plus"}` (`0` HTTP errors, `4,750` credits).
+  - **Extend 2.5:** `POST https://api.extend.ai/parse` (`x-extend-api-version: 2026-02-09`) with `engine="parse_performance"`, `engineVersion="latest"`, `blockOptions.figures.advancedChartExtractionEnabled=true` (`0` HTTP errors, `190` credits).
+  - **Pulse Ultra-2 + `/charts`:** `POST https://api.runpulse.com/parse` (`Pulse-Version: 2`, `model="ultra-2"`, `figures.describe=["all"]`) + `POST /charts` (`0` HTTP errors, `382` credits).
+  - **Reducto:** Excluded from the `2026-12-17` run because `platform.reducto.ai` was unavailable during the run window; the adapter (`--provider reducto`) is ready to run as soon as service is restored.
+- **Fairness & zero-GT-leakage audit:** Every vendor table/JSON response was parsed with a single deterministic post-processor ([`parser_adapters.py`](src/chart_eval_harness/of190/parser_adapters.py)) that resolves relative calendar/clock ticks strictly against the UTC origin printed inside each vendor's own response, handles wide, transposed, and long-format (`Series | X | Y` / `X | Series | Y`) tables, HTML `colspan`/`rowspan` headers, European decimal commas, header scale factors, and right-axis `y2` hints — bringing both LlamaParse and Extend to **190/190 valid** (`0` evaluation errors).
+- **Why the gap widens on Continuous F1@5 (`94.68%` vs `44.49%–47.44%`):** General document parsers approximate curves with 8–20 visually estimated table rows, which score reasonably on coarse ChartInfo (`81.8%–83.1%`) but incur `11%–16%` Penalized NMAE and drop below `48%` on tight 5-px F1. DeepChart traces calibrated sub-pixel strokes (`0.684%` NMAE, `94.68%` F1@5) in `2.49 s` at `$0.003`.
+
+---
+
+## 3. Scientific Styles `of190` — All 38 Frontier VLM & DeepChart Configurations (CC BY 4.0)
 
 Full 38-configuration leaderboard lives in [`data/of190/leaderboard_38.json`](data/of190/leaderboard_38.json). Top configurations ranked by ChartInfo Task 6b (`metric6b.py`, `beta1=1`):
 
@@ -65,16 +89,17 @@ Full 38-configuration leaderboard lives in [`data/of190/leaderboard_38.json`](da
 
 ---
 
-## 3. Where DeepChart Loses (Honest Limitations)
+## 4. Where DeepChart Loses (Honest Limitations)
 
 1. **Chart types outside 2D line plots:** DeepChart does not target bar charts, pie charts, heatmaps, or full-page OCR/forms. If you need full-document text/table/form parsing on mixed PDFs, pair DeepChart with a general parser or use LlamaParse/Reducto/Extend.
 2. **Dense `multi_line` & inline-labeled panels in ParseBench 2:** On `pure_line_121`, LlamaParse Agentic Plus beats DeepChart `7978a05` overall (`92.45` vs `88.23`), driven by multi-panel pages (`91.56` vs `82.75`) and inline-labeled lines (`line_lab`: `73.47`) — at ~8×–16× higher per-page cost and 2.5× higher median latency.
-3. **High-frequency chirp / ringdown oscillations on `of190`:** DeepChart's lowest 5 charts in `of190` are rapidly oscillating damped sinusoids (`style--02-chirp-ringdown--r005--b`: `50.2%`, `r012--b`: `51.5%`, `r015--b`: `61.8%`) and dense crossings (`style--phy-time-04--r010--a`: `64.5%`).
-4. **Tight continuous F1@5 & NMAE ceiling vs `max`-effort frontier models:** `GPT 6.2 Astra max` (`97.06%` F1@5, `0.286%` NMAE) and `GPT 6.2 Sol max` (`97.00%` F1@5, `0.337%` NMAE) exceed DeepChart (`94.68%` F1@5, `0.684%` NMAE) on fine-grained error when latency (`208–333 s/image`) and cost (`$0.19–$0.79/image`) are unconstrained.
+3. **Individual `of190` charts where document parsers beat DeepChart:** On `of190`, LlamaParse Agentic Plus v2 beat DeepChart on `10/190` charts (largest margin: `style--mat-integral-01--r009--a`, `75.0%` vs `54.2%`, and `style--01-mesh-convergence--r003--a`, `81.8%` vs `70.6%`), Extend 2.5 beat DeepChart on `7/190` charts (largest: `style--mat-approx-02--r003--a`, `88.9%` vs `82.3%`), and Pulse beat DeepChart on `1/190` (`style--phy-frequency-02--r004--b`, `94.1%` vs `93.3%`). All per-chart predictions are committed in `data/of190/predictions/`.
+4. **High-frequency chirp / ringdown oscillations on `of190`:** DeepChart's lowest 5 charts in `of190` are rapidly oscillating damped sinusoids (`style--02-chirp-ringdown--r005--b`: `50.2%`, `r012--b`: `51.5%`, `r015--b`: `61.8%`) and dense crossings (`style--phy-time-04--r010--a`: `64.5%`).
+5. **Tight continuous F1@5 & NMAE ceiling vs `max`-effort frontier models:** `GPT 6.2 Astra max` (`97.06%` F1@5, `0.286%` NMAE) and `GPT 6.2 Sol max` (`97.00%` F1@5, `0.337%` NMAE) exceed DeepChart (`94.68%` F1@5, `0.684%` NMAE) on fine-grained error when latency (`208–333 s/image`) and cost (`$0.19–$0.79/image`) are unconstrained.
 
 ---
 
-## 4. Live API Audit & External Parser Adapters
+## 5. Live API Audit & External Parser Adapters
 
 ```bash
 # Audit DeepChart live against https://api.cvil.ai (keyless works up to 20 charts/day; set DEEPCHART_API_KEY for more)
