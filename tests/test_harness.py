@@ -6,7 +6,7 @@ from pathlib import Path
 
 from chart_eval_harness.of190.chartinfo import continuous_score
 from chart_eval_harness.of190.evaluate import evaluate_predictions_file, sha256_file
-from chart_eval_harness.of190.parser_adapters import parse_table_to_series
+from chart_eval_harness.of190.parser_adapters import parse_table_to_series, reducto_chart_data_to_series
 
 REPO = Path(__file__).resolve().parents[1]
 DATA = REPO / "data"
@@ -133,12 +133,28 @@ def test_fair_parser_adapters_calendar_tidy_and_html_tables() -> None:
     assert res_dual["series"][0]["segments"][0][0]["x"] == "2025-01-06T18:00:00+00:00"
     assert res_dual["series"][0]["segments"][0][1]["x"] == "2025-01-07T00:00:00+00:00"
 
+    # 5. Reducto R-1 Advanced Chart Agent `chart_data` JSON payload (incl. primary/secondary y and calendar origin)
+    cd = [
+        {
+            "chart_title": "",
+            "axes": {"x": {"label": "Time (UTC; origin 2025-01-06 09:30:00)"}},
+            "series": [
+                {"label": "Flow", "corresponding_y": "primary", "data": [{"x": "09:30:00", "value": 3.0}, {"x": "09:30:05", "value": 4.2}]},
+                {"label": "Rain", "corresponding_y": "secondary", "data": [{"x": "09:30:00", "value": 0.0}, {"x": "09:30:05", "value": 7.5}]},
+            ],
+        }
+    ]
+    res_red = reducto_chart_data_to_series(cd)
+    assert len(res_red["series"]) == 2
+    assert [s["axis"] for s in res_red["series"]] == ["y", "y2"]
+    assert res_red["series"][0]["segments"][0][1] == {"x": "2025-01-06T09:30:05+00:00", "y": 4.2}
+
 
 def test_competitor_parsers_leaderboard_and_archives_present() -> None:
     of_dir = DATA / "of190"
     lb = json.loads((of_dir / "parsers_leaderboard.json").read_text(encoding="utf-8"))
     providers = [s["provider"] for s in lb["systems"]]
-    assert providers == ["deepchart", "llamaparse", "extend", "pulse"]
+    assert providers == ["deepchart", "reducto", "llamaparse", "extend", "pulse"]
     for sys_entry in lb["systems"]:
         p = of_dir / sys_entry["predictions_file"]
         assert p.is_file(), f"Missing archived predictions: {p}"

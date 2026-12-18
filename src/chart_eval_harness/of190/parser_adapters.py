@@ -279,6 +279,11 @@ def _parse_single_x(
         dt = datetime(int(m_q2.group(2)), (int(m_q2.group(1)) - 1) * 3 + 1, 1, tzinfo=timezone.utc)
         return _format_utc_iso(dt), dt
 
+    # 3b. Relative quarter index without year (e.g. "Q0", "Q2", "Q4" on impulse-response axes)
+    m_qrel = re.match(r"^Q([+-]?\d+(?:\.\d+)?)$", s, re.I)
+    if m_qrel:
+        return float(m_qrel.group(1)), prev_dt
+
     # 4. Full day-month-year (`6 Jan 2025`, `Tue 07 Jan 2025`) or month-day-year (`Jan 15, 2025`)
     m_dmy = re.match(
         rf"^(?:(?:{_DOW_PAT})[\s,]+)?(\d{{1,2}})[\s\-/]+({_MONTH_PAT})[\s,\-/]+(\d{{4}})(?:\s+(\d{{1,2}}):(\d{{2}})(?::(\d{{2}}))?)?$",
@@ -966,39 +971,201 @@ def _call_pulse(client: httpx.Client, api_key: str, cid: str) -> dict[str, Any]:
     }
 
 
-def _call_reducto(client: httpx.Client, api_key: str, cid: str, png_bytes: bytes) -> dict[str, Any]:
+_REDUCTO_IGNORE_PT_KEYS = {
+    "value", "y", "val", "pixel_x", "pixel_y", "x_pixel", "y_pixel", "px", "py",
+    "lower", "upper", "band_low", "band_high", "error", "error_low", "error_high",
+    "ci_low", "ci_high", "std", "se", "sd", "label", "note", "notes", "series", "color", "marker",
+    "log10_value", "log_value",
+}
+_REDUCTO_PREF_X_KEYS = ("x", "timestamp", "datetime", "date", "time_seconds", "time_s", "time_h", "time", "year", "t")
+_REDUCTO_PREF_Y_KEYS = ("value", "y", "val")
+
+
+def _pick_reducto_xy_keys(raw_pts: list[Any]) -> tuple[str | None, str | None]:
+    sample = next((p for p in raw_pts if isinstance(p, dict) and p), None)
+    if not sample:
+        return None, None
+    keys = list(sample.keys())
+    yk = next((k for k in _REDUCTO_PREF_Y_KEYS if k in sample), None)
+    xk = next((k for k in _REDUCTO_PREF_X_KEYS if k in sample and k != yk), None)
+    if xk is None:
+        for k in keys:
+            kl = k.lower()
+            if k == yk or kl in _REDUCTO_IGNORE_PT_KEYS:
+                continue
+            if kl.startswith(("pixel_", "band_", "error", "ci_", "lower", "upper", "err_")) or kl.endswith(("_pixel", "_label")):
+                continue
+            xk = k
+            break
+    if yk is None:
+        for k in keys:
+            kl = k.lower()
+            if k != xk and kl not in _REDUCTO_IGNORE_PT_KEYS and not kl.endswith(("_pixel", "_label")):
+                yk = k
+                break
+    return xk, yk
+
+
+def reducto_chart_data_to_series(
+    chart_data_list: list[dict[str, Any]],
+    fallback_markdown: str = "",
+) -> dict[str, Any]:
+    """Convert Reducto `R-1 + Advanced Chart Agent` `chart_data` JSON payloads to harness `{series: [...]}`."""
+    series_out: list[dict[str, Any]] = []
+    for cd in chart_data_list or []:
+        if not isinstance(cd, dict):
+            continue
+        axes = cd.get("axes") or {}
+        x_meta = axes.get("x") or {}
+        x_label = str(x_meta.get("label") or "")
+        x_start = str(x_meta.get("start") or "")
+        ch_title = str(cd.get("chart_title") or "")
+        origin_dt = extract_origin_utc(f"{x_label} {x_start} {ch_title} {fallback_markdown}")
+        for s in cd.get("series") or []:
+            if not isinstance(s, dict):
+                continue
+            raw_pts = s.get("data") or []
+            xk, yk = _pick_reducto_xy_keys(raw_pts)
+            sample_d = next((p for p in raw_pts if isinstance(p, dict)), {})
+            combine_date_time = (
+                xk == "date"
+                and "time" in sample_d
+                and "timestamp" not in sample_d
+                and "datetime" not in sample_d
+            )
+            raw_xs: list[Any] = []
+            raw_ys: list[Any] = []
+            for pt in raw_pts:
+                if isinstance(pt, dict):
+                    if xk is None or yk is None:
+                        continue
+                    if combine_date_time and pt.get("date") is not None and pt.get("time") is not None:
+                        raw_xs.append(f"{pt['date']} {pt['time']}")
+                    else:
+                        raw_xs.append(pt.get(xk))
+                    raw_ys.append(pt.get(yk))
+                elif isinstance(pt, (list, tuple)) and len(pt) >= 2:
+                    raw_xs.append(pt[0])
+                    raw_ys.append(pt[1])
+            parsed_xs = parse_x_column(raw_xs, origin_dt=origin_dt)
+            pts: list[dict[str, Any]] = []
+            for xv, raw_y in zip(parsed_xs, raw_ys):
+                yv = parse_number(raw_y)
+                if xv is not None and yv is not None:
+                    pts.append({"x": xv, "y": yv})
+            if len(pts) >= 2:
+                corr_y = str(s.get("corresponding_y") or s.get("y_axis") or s.get("axis") or "").lower()
+                axis = "y2" if corr_y in {"secondary", "right", "y2"} else "y"
+                series_out.append({"label": str(s.get("label") or s.get("name") or ""), "axis": axis, "segments": [pts]})
+    if series_out:
+        return {"series": series_out[:32]}
+    if fallback_markdown:
+        return parse_table_to_series(fallback_markdown)
+    return {"series": []}
+
+
+def _call_reducto(
+    client: httpx.Client,
+    api_key: str,
+    cid: str,
+    png_bytes: bytes,
+    *,
+    inflight_dir: Path | None = None,
+) -> dict[str, Any]:
+    raw_url = f"{RAW_GITHUB_OF190_BASE}/{cid}.png"
+    auth_headers = {"Authorization": f"Bearer {api_key}"}
+    job_file = (inflight_dir / f"{cid}.job") if inflight_dir else None
     t0 = time.perf_counter()
-    up = _request_with_retry(
-        lambda: client.post(
-            "https://platform.reducto.ai/upload",
-            headers={"Authorization": f"Bearer {api_key}"},
-            files={"file": (f"{cid}.png", png_bytes, "image/png")},
+    job_id: str | None = None
+    if job_file and job_file.is_file():
+        saved = job_file.read_text(encoding="utf-8").strip()
+        if saved:
+            job_id = saved
+    if not job_id:
+        sub = _request_with_retry(
+            lambda: client.post(
+                "https://platform.reducto.ai/parse_async",
+                headers={**auth_headers, "Content-Type": "application/json"},
+                json={
+                    "input": raw_url,
+                    "settings": {"model": "r-1"},
+                    "enhance": {"advanced_chart_agent": True},
+                },
+            )
         )
-    )
-    file_id = up.json()["file_id"]
-    resp = _request_with_retry(
-        lambda: client.post(
-            "https://platform.reducto.ai/parse",
-            headers={"Authorization": f"Bearer {api_key}"},
-            json={
-                "document_url": file_id,
-                "options": {"figure_summary": {"enabled": True, "override": True}},
-                "advanced_options": {"agentic": [{"scope": "figure"}]},
-            },
+        job_id = sub.json()["job_id"]
+        if job_file:
+            job_file.parent.mkdir(parents=True, exist_ok=True)
+            job_file.write_text(job_id + "\n", encoding="utf-8")
+
+    jdoc: dict[str, Any] = {}
+    for _ in range(360):
+        time.sleep(5.0)
+        poll = _request_with_retry(
+            lambda: client.get(f"https://platform.reducto.ai/job/{job_id}", headers=auth_headers)
         )
-    )
+        jdoc = poll.json()
+        st = jdoc.get("status")
+        if st == "Completed":
+            break
+        if st in ("Failed", "Error", "Cancelled"):
+            if job_file and job_file.is_file():
+                job_file.unlink(missing_ok=True)
+            raise RuntimeError(f"Reducto job {job_id} ended with status={st}: {jdoc.get('reason')}")
+    else:
+        raise TimeoutError(f"Reducto job {job_id} timed out after 1800s")
+
+    if job_file and job_file.is_file():
+        job_file.unlink(missing_ok=True)
+
     elapsed = time.perf_counter() - t0
-    chunks = (resp.json().get("result") or {}).get("chunks") or []
+    res = jdoc.get("result") or {}
+    inner = res.get("result") or {}
+    if isinstance(inner, dict) and inner.get("type") == "url" and inner.get("url"):
+        inner = _request_with_retry(lambda: client.get(inner["url"])).json()
+    chunks = inner.get("chunks") or []
     md = "\n\n".join(str(c.get("content") or "") for c in chunks)
+
+    chart_data_raw: list[dict[str, Any]] = []
+    chart_verified: list[bool] = []
+    for ch in chunks:
+        for blk in ch.get("blocks") or []:
+            extra = blk.get("extra") or {}
+            if isinstance(extra, dict) and "chart_verified" in extra:
+                chart_verified.append(bool(extra.get("chart_verified")))
+            for cd_item in blk.get("chart_data") or []:
+                if isinstance(cd_item, str) and cd_item.startswith("http"):
+                    cd_resp = _request_with_retry(lambda u=cd_item: client.get(u))
+                    cd_json = cd_resp.json()
+                    if isinstance(cd_json, dict):
+                        chart_data_raw.append(cd_json)
+                elif isinstance(cd_item, dict):
+                    chart_data_raw.append(cd_item)
+
+    usage = res.get("usage") or {}
+    ub = usage.get("usage_breakdown") or {}
+    parse_pages = int(ub.get("parse_pages") or usage.get("num_pages") or 1)
+    charts_billed = int(ub.get("charts") or 0)
+    credits_used = float(parse_pages + 6 * charts_billed)
+    est_usd = round(parse_pages * 0.01 + charts_billed * 0.06, 5)
+    api_dur = res.get("duration")
+
+    prediction = reducto_chart_data_to_series(chart_data_raw, fallback_markdown=md)
     return {
         "chart_id": cid,
         "provider": "reducto",
         "status": "ok",
         "latency_s": round(elapsed, 3),
-        "credits_used": 7.0,
-        "estimated_list_usd": 0.07,
+        "api_duration_s": round(float(api_dur), 3) if api_dur is not None else None,
+        "credits_used": credits_used,
+        "estimated_list_usd": est_usd,
+        "charts_billed": charts_billed,
+        "chart_verified": chart_verified,
+        "usage_breakdown": ub,
+        "job_id": job_id,
+        "chart_data_raw": chart_data_raw,
         "markdown": md,
-        "prediction": parse_table_to_series(md),
+        "prediction": prediction,
     }
 
 
@@ -1043,9 +1210,9 @@ PROVIDER_CONFIGS: dict[str, dict[str, Any]] = {
         "request_spec": "POST https://api.runpulse.com/parse (Pulse-Version: 2, model:'ultra-2', figures.describe:['all']) + POST /charts + GET /charts/{id}/result",
     },
     "reducto": {
-        "label": "Reducto (r-1 + Agentic Figure)",
+        "label": "Reducto (r-1 + Advanced Chart Agent)",
         "env_var": "REDUCTO_API_KEY",
-        "request_spec": "POST /upload + POST /parse {advanced_options:{agentic:[{scope:'figure'}]}}",
+        "request_spec": "POST https://platform.reducto.ai/parse_async {settings:{model:'r-1'}, enhance:{advanced_chart_agent:true}} + GET /job/{id} + chart_data JSON",
     },
     "graph2table": {
         "label": "graph2table",
@@ -1095,7 +1262,7 @@ def run_provider_of190(
                 elif provider == "pulse":
                     rec = _call_pulse(client, api_key, cid)
                 elif provider == "reducto":
-                    rec = _call_reducto(client, api_key, cid, png_bytes)
+                    rec = _call_reducto(client, api_key, cid, png_bytes, inflight_dir=ckpt_dir / "_inflight")
                 elif provider == "graph2table":
                     rec = _call_graph2table(client, api_key, cid, png_bytes)
                 else:
@@ -1125,16 +1292,18 @@ def run_provider_of190(
             records_by_id[cid] = rec
             done += 1
             n_ser = len((rec.get("prediction") or {}).get("series") or [])
-            if done % 10 == 0 or done == len(charts) or rec.get("status") == "error":
+            if done <= 5 or done % 5 == 0 or done == len(charts) or rec.get("status") == "error":
                 print(
                     f"[{provider} {done}/{len(charts)}] {cid}: status={rec.get('status')} "
                     f"series={n_ser} lat={rec.get('latency_s')}s"
+                    + (f" api_dur={rec.get('api_duration_s')}s" if rec.get("api_duration_s") is not None else "")
                     + (f" err={rec.get('error')}" if rec.get("error") else ""),
                     flush=True,
                 )
 
     ordered = [records_by_id[e["chart_id"]] for e in charts]
     lats = [r["latency_s"] for r in ordered if r.get("latency_s") is not None]
+    api_durs = [r["api_duration_s"] for r in ordered if r.get("api_duration_s") is not None]
     creds = [float(r.get("credits_used") or 0.0) for r in ordered]
     usd = [float(r.get("estimated_list_usd") or 0.0) for r in ordered]
 
@@ -1150,6 +1319,9 @@ def run_provider_of190(
         "mean_latency_s": round(statistics.mean(lats), 3) if lats else None,
         "median_latency_s": round(statistics.median(lats), 3) if lats else None,
         "p95_latency_s": round(sorted(lats)[min(len(lats) - 1, int(0.95 * len(lats)))], 3) if lats else None,
+        "mean_api_duration_s": round(statistics.mean(api_durs), 3) if api_durs else None,
+        "median_api_duration_s": round(statistics.median(api_durs), 3) if api_durs else None,
+        "p95_api_duration_s": round(sorted(api_durs)[min(len(api_durs) - 1, int(0.95 * len(api_durs)))], 3) if api_durs else None,
         "total_credits": round(sum(creds), 2),
         "mean_list_usd": round(statistics.mean(usd), 5) if usd else None,
         "timings_s": {r["chart_id"]: r.get("latency_s") for r in ordered},
@@ -1185,7 +1357,12 @@ def reparse_raw_dir(
                     {"charts": rec.get("charts_raw") or []},
                     fallback_markdown=str(rec.get("fallback_markdown") or ""),
                 )
-            elif provider in ("extend", "llamaparse", "reducto"):
+            elif provider == "reducto":
+                pred = reducto_chart_data_to_series(
+                    rec.get("chart_data_raw") or [],
+                    fallback_markdown=str(rec.get("markdown") or ""),
+                )
+            elif provider in ("extend", "llamaparse"):
                 pred = parse_table_to_series(str(rec.get("markdown") or ""))
             else:
                 pred = parse_table_to_series(str(rec.get("raw_text") or rec.get("markdown") or ""))
@@ -1193,6 +1370,7 @@ def reparse_raw_dir(
         ordered.append(rec)
 
     lats = [r["latency_s"] for r in ordered if r.get("latency_s") is not None]
+    api_durs = [r["api_duration_s"] for r in ordered if r.get("api_duration_s") is not None]
     creds = [float(r.get("credits_used") or 0.0) for r in ordered]
     usd = [float(r.get("estimated_list_usd") or 0.0) for r in ordered]
     out_doc = {
@@ -1206,6 +1384,9 @@ def reparse_raw_dir(
         "mean_latency_s": round(statistics.mean(lats), 3) if lats else None,
         "median_latency_s": round(statistics.median(lats), 3) if lats else None,
         "p95_latency_s": round(sorted(lats)[min(len(lats) - 1, int(0.95 * len(lats)))], 3) if lats else None,
+        "mean_api_duration_s": round(statistics.mean(api_durs), 3) if api_durs else None,
+        "median_api_duration_s": round(statistics.median(api_durs), 3) if api_durs else None,
+        "p95_api_duration_s": round(sorted(api_durs)[min(len(api_durs) - 1, int(0.95 * len(api_durs)))], 3) if api_durs else None,
         "total_credits": round(sum(creds), 2),
         "mean_list_usd": round(statistics.mean(usd), 5) if usd else None,
         "timings_s": {r["chart_id"]: r.get("latency_s") for r in ordered},

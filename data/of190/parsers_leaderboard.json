@@ -1,8 +1,8 @@
 {
   "benchmark": "scientific-styles-of190",
   "license": "CC-BY-4.0",
-  "run_date": "2026-12-17",
-  "methodology": "All external document parsers were run live on all 190 native PNGs of of190 on 2026-12-17 using each vendor's highest specialized chart-extraction tier/mode. Vendor tables/JSON were converted to {series: [...]} using a single zero-GT-leakage deterministic parser (parser_adapters.py) that resolves relative calendar ticks strictly against the UTC origin printed inside each vendor's own response, supports wide, transposed, and tidy long-format tables, HTML colspan/rowspan headers, European decimal commas, header scale factors, and dual-Y hints. Reducto was excluded from this run because platform.reducto.ai was unavailable during the 2026-12-17 benchmark window.",
+  "run_date": "2026-12-18",
+  "methodology": "All four external document parsers (Reducto R-1 + Advanced Chart Agent, LlamaParse Agentic Plus v2, Extend 2.5 Parse Performance + Advanced Chart, and Pulse Ultra-2 + /charts) were run live on all 190 native PNGs of of190 on 2026-12-17..2026-12-18 using each vendor's highest specialized chart-extraction tier/mode. Vendor tables and native chart JSON (Reducto block.chart_data, Pulse /charts) were converted to {series: [...]} using a single zero-GT-leakage deterministic parser (parser_adapters.py) that resolves relative calendar ticks strictly against the UTC origin printed inside each vendor's own response, supports dynamic JSON x/y keys, wide/transposed/tidy tables, HTML colspan/rowspan headers, European decimal commas, header scale factors, and dual-Y hints.",
   "systems": [
     {
       "id": "deepchart-20261209",
@@ -53,6 +53,94 @@
           "n": 2,
           "chartinfo_pct_mean": 97.86,
           "f1_h5_pct_mean": 99.54
+        }
+      }
+    },
+    {
+      "id": "reducto_r1_chart_agent",
+      "provider": "reducto",
+      "label": "Reducto (r-1 + Advanced Chart Agent)",
+      "predictions_file": "predictions/reducto_r1_chart_agent.json.gz",
+      "request_spec": "POST https://platform.reducto.ai/parse_async {settings:{model:'r-1'}, enhance:{advanced_chart_agent:true}} + GET /job/{id} + chart_data JSON",
+      "run_date": "2026-12-18",
+      "n_charts": 190,
+      "valid": 190,
+      "n_errors": 0,
+      "n_empty_series": 1,
+      "chartinfo_pct_mean": 90.51,
+      "chartinfo_pct_median": 97.26,
+      "f1_h5_pct_mean": 74.43,
+      "f1_h10_pct_mean": 86.33,
+      "nmae_penalized_pct_mean": 2.334,
+      "coverage_pct_mean": 99.26,
+      "mean_latency_s": 219.5,
+      "median_latency_s": 206.65,
+      "p95_latency_s": 332.08,
+      "total_credits": 1348.0,
+      "list_usd_per_image": 0.07095,
+      "pricing_note": "$0.01/pg + $0.06/chart ($0.0709 mean)",
+      "head_to_head_vs_deepchart": {
+        "deepchart_wins": 133,
+        "competitor_wins": 9,
+        "ties_within_0_5pp": 48,
+        "top_competitor_wins": [
+          {
+            "chart_id": "style--audit-reactive-transport-front--r015--a",
+            "competitor_ci": 95.54,
+            "deepchart_ci": 84.53,
+            "delta_pp": 11.01
+          },
+          {
+            "chart_id": "style--mat-approx-01--r002--a",
+            "competitor_ci": 93.15,
+            "deepchart_ci": 88.26,
+            "delta_pp": 4.89
+          },
+          {
+            "chart_id": "style--audit-work-precision--r001--a",
+            "competitor_ci": 99.08,
+            "deepchart_ci": 95.18,
+            "delta_pp": 3.9
+          },
+          {
+            "chart_id": "style--audit-work-precision--r008--a",
+            "competitor_ci": 99.22,
+            "deepchart_ci": 96.83,
+            "delta_pp": 2.39
+          },
+          {
+            "chart_id": "style--mat-approx-03--r001--b",
+            "competitor_ci": 98.57,
+            "deepchart_ci": 97.1,
+            "delta_pp": 1.47
+          }
+        ]
+      },
+      "subgroups": {
+        "1_to_2_series": {
+          "n": 106,
+          "chartinfo_pct_mean": 91.19,
+          "f1_h5_pct_mean": 74.14
+        },
+        "multi_series_3plus": {
+          "n": 84,
+          "chartinfo_pct_mean": 89.66,
+          "f1_h5_pct_mean": 74.79
+        },
+        "log_axis": {
+          "n": 58,
+          "chartinfo_pct_mean": 91.88,
+          "f1_h5_pct_mean": 75.27
+        },
+        "calendar_x": {
+          "n": 47,
+          "chartinfo_pct_mean": 86.05,
+          "f1_h5_pct_mean": 69.86
+        },
+        "dual_y": {
+          "n": 2,
+          "chartinfo_pct_mean": 94.84,
+          "f1_h5_pct_mean": 89.29
         }
       }
     },
