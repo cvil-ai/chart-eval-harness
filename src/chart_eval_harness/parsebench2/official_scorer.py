@@ -23,6 +23,11 @@ import httpx
 DATA_REV = "66b3830444683607d68ac247b4b0295e101dcc4c"
 SCORER_REV = "0725051c78b078a533d6c9c1382e70900185ec7e"
 EXPECTED_CHARTS_JSONL_SHA256 = "6a99cc08b826bdd2e83f3fde64ff55dcd68d1515bbd40d83021b22a36a6af508"
+EXPECTED_SCORER_SHA256 = {
+    "chart_next.py": "b9606483157c039ae626013410b9455d86f5870ffc68630c6ba04beea91b359f",
+    "table_parsing.py": "49ced6b8428ed2bc04d1eb355ecba2882dbe69c39b7c3f5c49d83b90ccda0d83",
+    "utils.py": "330431f2d62cba5fcb5b034033a07f1a630227225437830a4049379e81ebaa77",
+}
 
 SCORER_URLS = {
     "chart_next.py": f"https://raw.githubusercontent.com/run-llama/ParseBench/{SCORER_REV}/src/parse_bench/evaluation/metrics/parse/chart_next.py",
@@ -44,22 +49,34 @@ _LOADED_CHART_NEXT = None
 
 def _download_cached(url: str, dest: Path, expected_sha256: str | None = None) -> Path:
     dest.parent.mkdir(parents=True, exist_ok=True)
+    downloaded = False
     if not dest.is_file() or dest.stat().st_size == 0:
         with httpx.Client(follow_redirects=True, timeout=120.0) as client:
             r = client.get(url)
             r.raise_for_status()
             dest.write_bytes(r.content)
+            downloaded = True
     if expected_sha256:
         actual = hashlib.sha256(dest.read_bytes()).hexdigest()
         if actual != expected_sha256:
+            if downloaded:
+                dest.unlink(missing_ok=True)
             raise ValueError(f"SHA-256 mismatch for {dest.name}: {actual} != {expected_sha256}")
     return dest
+
+
+def _verify_file_sha256(file_path: Path, expected_sha256: str) -> None:
+    if not file_path.is_file():
+        raise FileNotFoundError(f"Missing pinned scorer file: {file_path}")
+    actual = hashlib.sha256(file_path.read_bytes()).hexdigest()
+    if actual != expected_sha256:
+        raise ValueError(f"SHA-256 mismatch for {file_path.name}: {actual} != {expected_sha256}")
 
 
 def ensure_upstream_assets(cache_dir: Path) -> tuple[Path, Path]:
     scorer_dir = cache_dir / "official_scorer"
     for fname, url in SCORER_URLS.items():
-        _download_cached(url, scorer_dir / fname)
+        _download_cached(url, scorer_dir / fname, EXPECTED_SCORER_SHA256[fname])
     gt_jsonl = _download_cached(CHARTS_JSONL_URL, cache_dir / "charts.jsonl", EXPECTED_CHARTS_JSONL_SHA256)
     return scorer_dir, gt_jsonl
 
@@ -68,6 +85,10 @@ def load_official_chart_next(scorer_dir: Path):
     global _LOADED_CHART_NEXT
     if _LOADED_CHART_NEXT is not None:
         return _LOADED_CHART_NEXT
+
+    # Verify SHA-256 of every scorer module BEFORE executing any Python code from cache.
+    for fname, expected in EXPECTED_SCORER_SHA256.items():
+        _verify_file_sha256(scorer_dir / fname, expected)
 
     for pkg_name in [
         "parse_bench",
@@ -86,6 +107,10 @@ def load_official_chart_next(scorer_dir: Path):
     sys.modules["parse_bench.schemas.evaluation"].MetricValue = MetricValue
 
     def _load(mod_name: str, file_path: Path):
+        expected = EXPECTED_SCORER_SHA256.get(file_path.name)
+        if not expected:
+            raise ValueError(f"Unpinned scorer module rejected: {file_path.name}")
+        _verify_file_sha256(file_path, expected)
         spec = importlib.util.spec_from_file_location(mod_name, file_path)
         assert spec and spec.loader
         mod = importlib.util.module_from_spec(spec)

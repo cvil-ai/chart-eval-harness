@@ -3,8 +3,8 @@
   "run_date": "2026-12-13",
   "models": [
     {
-      "id": "deepchart-20261209",
-      "label": "DeepChart 9/Dec",
+      "id": "deepchart",
+      "label": "DeepChart",
       "provider": "deepchart",
       "effort": null,
       "chartinfo_pct": 96.4,
@@ -14,40 +14,7 @@
       "nmae_penalized_pct": 0.684,
       "mean_seconds": 2.49,
       "median_seconds": 2.35,
-      "measured_cost_usd": 0.000386,
       "list_price_usd": 0.003,
-      "cost_is_lower_bound": false
-    },
-    {
-      "id": "deepchart-20261203",
-      "label": "DeepChart 3/Dec",
-      "provider": "deepchart",
-      "effort": null,
-      "chartinfo_pct": 96.29,
-      "chartinfo_median_pct": 99.07,
-      "f1_h5_pct": 94.22,
-      "f1_h10_pct": 97.36,
-      "nmae_penalized_pct": 0.62,
-      "mean_seconds": 3.45,
-      "median_seconds": 2.79,
-      "measured_cost_usd": 0.000474,
-      "list_price_usd": null,
-      "cost_is_lower_bound": false
-    },
-    {
-      "id": "deepchart-20261127",
-      "label": "DeepChart 27/Nov",
-      "provider": "deepchart",
-      "effort": null,
-      "chartinfo_pct": 95.75,
-      "chartinfo_median_pct": 98.37,
-      "f1_h5_pct": 89.67,
-      "f1_h10_pct": 93.29,
-      "nmae_penalized_pct": 4.318,
-      "mean_seconds": 6.06,
-      "median_seconds": 4.35,
-      "measured_cost_usd": 0.002879,
-      "list_price_usd": null,
       "cost_is_lower_bound": false
     },
     {
@@ -339,22 +306,6 @@
       "cost_is_lower_bound": false
     },
     {
-      "id": "deepchart-20261124",
-      "label": "DeepChart 24/Nov",
-      "provider": "deepchart",
-      "effort": null,
-      "chartinfo_pct": 88.04,
-      "chartinfo_median_pct": 96.31,
-      "f1_h5_pct": 65.46,
-      "f1_h10_pct": 76.0,
-      "nmae_penalized_pct": 10.927,
-      "mean_seconds": 7.81,
-      "median_seconds": 6.79,
-      "measured_cost_usd": 0.00316,
-      "list_price_usd": null,
-      "cost_is_lower_bound": false
-    },
-    {
       "id": "or-kimi-k3.1-pro--max",
       "label": "Kimi K3.1 Pro",
       "provider": "moonshot",
@@ -496,22 +447,6 @@
       "median_seconds": 110.4,
       "measured_cost_usd": 0.034224,
       "list_price_usd": 0.034224,
-      "cost_is_lower_bound": false
-    },
-    {
-      "id": "deepchart-20261117",
-      "label": "DeepChart 17/Nov",
-      "provider": "deepchart",
-      "effort": null,
-      "chartinfo_pct": 80.34,
-      "chartinfo_median_pct": 93.4,
-      "f1_h5_pct": 51.8,
-      "f1_h10_pct": 61.95,
-      "nmae_penalized_pct": 21.087,
-      "mean_seconds": 88.15,
-      "median_seconds": 82.31,
-      "measured_cost_usd": 0.073824,
-      "list_price_usd": null,
       "cost_is_lower_bound": false
     },
     {

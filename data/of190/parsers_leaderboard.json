@@ -5,11 +5,11 @@
   "methodology": "All four external document parsers (Reducto R-1 + Advanced Chart Agent, LlamaParse Agentic Plus v2, Extend 2.5 Parse Performance + Advanced Chart, and Pulse Ultra-2 + /charts) were run live on all 190 native PNGs of of190 on 2026-12-17..2026-12-18 using each vendor's highest specialized chart-extraction tier/mode. Vendor tables and native chart JSON (Reducto block.chart_data, Pulse /charts) were converted to {series: [...]} using a single zero-GT-leakage deterministic parser (parser_adapters.py) that resolves relative calendar ticks strictly against the UTC origin printed inside each vendor's own response, supports dynamic JSON x/y keys, wide/transposed/tidy tables, HTML colspan/rowspan headers, European decimal commas, header scale factors, and dual-Y hints.",
   "systems": [
     {
-      "id": "deepchart-20261209",
+      "id": "deepchart",
       "provider": "deepchart",
-      "label": "DeepChart 9/Dec (7978a05)",
-      "predictions_file": "predictions/deepchart_7978a05.json.gz",
-      "request_spec": "DeepChart 9/Dec (commit 7978a05, pure-CPU c4d-standard-16; live API: POST https://api.cvil.ai/v1/extract)",
+      "label": "DeepChart",
+      "predictions_file": "predictions/deepchart.json.gz",
+      "request_spec": "POST https://api.cvil.ai/v1/extract (multipart PNG upload)",
       "run_date": "2026-12-09",
       "n_charts": 190,
       "valid": 190,
@@ -26,8 +26,7 @@
       "p95_latency_s": 4.1,
       "total_credits": 190.0,
       "list_usd_per_image": 0.003,
-      "cogs_usd_per_image": 0.000386,
-      "pricing_note": "$0.0030 list ($0.00039 COGS; $0 on failures)",
+      "pricing_note": "$0.0030/chart list ($0 on failures)",
       "subgroups": {
         "1_to_2_series": {
           "n": 106,

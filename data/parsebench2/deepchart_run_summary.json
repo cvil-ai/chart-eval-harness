@@ -1,0 +1,20 @@
+{
+  "pipeline_name": "deepchart",
+  "mode": "live_end_to_end_zero_cache",
+  "n_pages": 121,
+  "n_charts_extracted": 256,
+  "batch_wall_seconds": 104.363,
+  "throughput_pages_per_min": 69.56,
+  "page_latency_s": {
+    "mean": 11.605,
+    "median": 10.335,
+    "p95": 27.126,
+    "max": 35.021
+  },
+  "chart_latency_s": {
+    "mean": 4.339,
+    "median": 3.866,
+    "p95": 8.037
+  },
+  "list_price_usd_per_chart": 0.003
+}

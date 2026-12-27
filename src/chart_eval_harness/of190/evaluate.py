@@ -15,7 +15,7 @@ import httpx
 from chart_eval_harness.of190 import chartinfo, continuous, numeric
 from chart_eval_harness.of190.quality import evaluated_prediction, iso_date_encoding, normalized_quality
 
-EXPECTED_7978A05 = {
+EXPECTED_DEEPCHART = {
     "chartinfo_pct_mean": 96.40,
     "chartinfo_pct_median": 99.28,
     "f1_h5_pct_mean": 94.68,

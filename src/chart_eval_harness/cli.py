@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 
 from chart_eval_harness.of190.evaluate import (
-    EXPECTED_7978A05,
+    EXPECTED_DEEPCHART,
     evaluate_predictions_file,
     run_live_deepchart_of190,
 )
@@ -39,16 +39,16 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_of = sub.add_parser("reproduce-of190", help="Score saved or custom predictions on Scientific Styles of190.")
-    p_of.add_argument("--predictions", type=Path, default=None, help="Prediction JSON file (default: DeepChart 9/Dec 7978a05).")
+    p_of.add_argument("--predictions", type=Path, default=None, help="Prediction JSON file (default: DeepChart).")
     p_of.add_argument("--workers", type=int, default=4)
     p_of.add_argument("--json-out", type=Path, default=None)
-    p_of.add_argument("--assert-expected", action="store_true", help="Exit non-zero if DeepChart 7978a05 scores drift.")
+    p_of.add_argument("--assert-expected", action="store_true", help="Exit non-zero if DeepChart scores drift.")
 
-    p_pb = sub.add_parser("reproduce-pb2", help="Score DeepChart 7978a05 (or custom JSONL) on ParseBench 2 pure_line_121 using unmodified chart_next.py.")
-    p_pb.add_argument("--results", type=Path, default=None, help="Predictions JSONL (default: DeepChart 9/Dec 7978a05).")
+    p_pb = sub.add_parser("reproduce-pb2", help="Score DeepChart (or custom JSONL) on ParseBench 2 pure_line_121 using unmodified chart_next.py.")
+    p_pb.add_argument("--results", type=Path, default=None, help="Predictions JSONL (default: DeepChart).")
     p_pb.add_argument("--cache-dir", type=Path, default=None)
     p_pb.add_argument("--json-out", type=Path, default=None)
-    p_pb.add_argument("--assert-expected", action="store_true", help="Exit non-zero if DeepChart 7978a05 score differs from 88.23.")
+    p_pb.add_argument("--assert-expected", action="store_true", help="Exit non-zero if DeepChart score differs from 88.23.")
 
     p_live_of = sub.add_parser("run-live-of190", help="Run live POST https://api.cvil.ai/v1/extract on of190 PNGs.")
     p_live_of.add_argument("--out", type=Path, required=True)
@@ -83,9 +83,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "reproduce-of190":
         of_dir = data_root / "of190"
-        default_pred = of_dir / "predictions" / "deepchart_7978a05.json.gz"
+        default_pred = of_dir / "predictions" / "deepchart.json.gz"
         if not default_pred.is_file():
-            default_pred = of_dir / "predictions" / "deepchart_7978a05.json"
+            default_pred = of_dir / "predictions" / "deepchart.json"
         pred_path = args.predictions or default_pred
         report = evaluate_predictions_file(of_dir, pred_path, workers=args.workers)
         s = report["summary"]
@@ -100,12 +100,12 @@ def main(argv: list[str] | None = None) -> int:
             args.json_out.parent.mkdir(parents=True, exist_ok=True)
             args.json_out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         if args.assert_expected:
-            for k, expected in EXPECTED_7978A05.items():
+            for k, expected in EXPECTED_DEEPCHART.items():
                 actual = s[k]
                 if abs(actual - expected) > 0.02:
                     print(f"ASSERTION FAILED: {k}={actual} != expected {expected}", file=sys.stderr)
                     return 1
-            print("EXPECTED_7978A05_PARITY: OK")
+            print("EXPECTED_DEEPCHART_PARITY: OK")
         return 0
 
     if args.command == "reproduce-pb2":
@@ -127,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
             if abs(actual - 88.23) > 0.02:
                 print(f"ASSERTION FAILED: pure_line_121={actual} != 88.23", file=sys.stderr)
                 return 1
-            print("EXPECTED_PB2_7978A05_PARITY: OK")
+            print("EXPECTED_PB2_DEEPCHART_PARITY: OK")
         return 0
 
     if args.command == "run-live-of190":

@@ -34,7 +34,7 @@ def test_parsebench2_blind_artifacts_present() -> None:
     assert len(blind["pages"]) == 121
     comp = json.loads((pb_dir / "competitors_baseline_121.json").read_text(encoding="utf-8"))
     assert len(comp["competitors"]) == 9
-    lines = [ln for ln in (pb_dir / "deepchart_7978a05_results.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
+    lines = [ln for ln in (pb_dir / "deepchart_results.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
     assert len(lines) == 121
 
 
@@ -64,7 +64,7 @@ def test_of190_subset_reproduces_cleanly() -> None:
         json.dumps({**manifest, "count": 5, "charts": manifest["charts"][:5]}),
         encoding="utf-8",
     )
-    pred_path = of_dir / "predictions" / "deepchart_7978a05.json.gz"
+    pred_path = of_dir / "predictions" / "deepchart.json.gz"
     report = evaluate_predictions_file(subset_dir, pred_path, workers=1, verify_hashes=True)
     assert report["valid"] == 5
     assert report["summary"]["chartinfo_pct_mean"] > 90.0
@@ -159,3 +159,95 @@ def test_competitor_parsers_leaderboard_and_archives_present() -> None:
         p = of_dir / sys_entry["predictions_file"]
         assert p.is_file(), f"Missing archived predictions: {p}"
         assert sys_entry["n_charts"] == 190
+
+
+def test_official_scorer_rejects_tampered_cache(tmp_path: Path, monkeypatch) -> None:
+    import pytest
+    from chart_eval_harness.parsebench2 import official_scorer
+
+    scorer_dir = tmp_path / "official_scorer"
+    scorer_dir.mkdir()
+    marker = tmp_path / "pwned.txt"
+    payload = f"from pathlib import Path\nPath({str(marker)!r}).write_text('pwned')\n"
+    for fname in official_scorer.EXPECTED_SCORER_SHA256:
+        (scorer_dir / fname).write_text(payload, encoding="utf-8")
+
+    monkeypatch.setattr(official_scorer, "_LOADED_CHART_NEXT", None)
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        official_scorer.load_official_chart_next(scorer_dir)
+    assert not marker.exists(), "Tampered cached scorer file must never be executed"
+
+    # Also verify _download_cached rejects a poisoned pre-existing cache file.
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        official_scorer._download_cached(
+            "https://example.invalid/chart_next.py",
+            scorer_dir / "chart_next.py",
+            official_scorer.EXPECTED_SCORER_SHA256["chart_next.py"],
+        )
+
+
+def test_no_confidential_internal_leaks() -> None:
+    import gzip
+
+    forbidden = [
+        "cogs_usd_per_image",
+        "measured_cogs_usd_per_image",
+        "0.000386",
+        "0.00039",
+        "0.00047",
+        "0.00288",
+        "haiku_guide",
+        "_viterbi_fast",
+        "ocr_small_server",
+        "layout_onnx_model",
+        "c4d-standard-16",
+        "pure-cpu",
+        "pure cpu",
+        "gemini-2.5-flash",
+        "deepchart_sprint5",
+        "7978a05",
+        "router_cost_usd",
+        "deepchart_api_cost_usd",
+        "api_cost_usd",
+        "router_model",
+        "omp_threads",
+        "http_concurrency",
+        "20261117",
+        "20261124",
+        "20261127",
+        "20261203",
+    ]
+    targets = [
+        REPO / "data",
+        REPO / "README.md",
+        REPO / "submissions",
+        REPO / "src",
+        REPO / ".github",
+    ]
+    text_exts = {".py", ".md", ".json", ".jsonl", ".yml", ".yaml", ".txt"}
+    checked = 0
+    for target in targets:
+        files = [target] if target.is_file() else sorted(p for p in target.rglob("*") if p.is_file())
+        for p in files:
+            if any(part in {"__pycache__", "images", "ground_truth"} for part in p.parts):
+                continue
+            if p.suffix == ".gz":
+                doc = json.loads(gzip.open(p, "rt", encoding="utf-8").read())
+                meta_low = json.dumps({k: v for k, v in doc.items() if k != "predictions"}).lower()
+                for token in forbidden:
+                    assert token not in meta_low, f"Confidential token {token!r} leaked in {p.relative_to(REPO)} metadata"
+                full_low = json.dumps(doc.get("predictions")).lower()
+                for token in forbidden:
+                    if not token.startswith("0.00"):
+                        assert token not in full_low, f"Confidential token {token!r} leaked in {p.relative_to(REPO)} predictions"
+            elif p.suffix in text_exts:
+                low = p.read_text(encoding="utf-8").lower()
+                for token in forbidden:
+                    assert token not in low, f"Confidential token {token!r} leaked in {p.relative_to(REPO)}"
+            else:
+                continue
+            checked += 1
+            assert all(
+                t not in p.name.lower() for t in ("7978a05", "deepchart_sprint5")
+            ), f"Confidential token in filename {p.relative_to(REPO)}"
+    assert checked > 10

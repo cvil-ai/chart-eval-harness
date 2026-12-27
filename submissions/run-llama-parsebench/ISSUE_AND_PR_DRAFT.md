@@ -6,7 +6,7 @@
 ---
 
 ## Title
-`[Evaluation / Proposal] Dedicated Line-Chart Subset (pure_line_121) & Reproducible Outputs for DeepChart 9/Dec (7978a05)`
+`[Evaluation / Proposal] Dedicated Line-Chart Subset (pure_line_121) & Reproducible Outputs for DeepChart by CVIL`
 
 ## Body
 
@@ -14,16 +14,16 @@ Hi ParseBench team,
 
 Thank you for releasing **ParseBench 2** — the chart dimension (`chart_next.py`) has quickly become the clearest yardstick for numeric plot extraction in real-world PDFs.
 
-We build **DeepChart** ([cvil.ai](https://cvil.ai/deepchart)), a dedicated **2D line-chart** extraction API (`$0.003` per extracted chart, pure CPU, zero GPU). Because DeepChart is a single-purpose line-chart extractor rather than a full-document parser (it does not extract prose, forms, or bar/pie/stacked charts), it is not eligible for a full-corpus row on `leaderboard-v2.csv`.
+We build **DeepChart** ([cvil.ai](https://cvil.ai/deepchart)), a dedicated **2D line-chart** extraction API (`$0.003` per extracted chart). Because DeepChart is a single-purpose line-chart extractor rather than a full-document parser (it does not extract prose, forms, or bar/pie/stacked charts), it is not eligible for a full-corpus row on `leaderboard-v2.csv`.
 
-To evaluate DeepChart transparently against the published ParseBench 2 baselines without distorting scope, we isolated the **121 pure-line PDF pages** (`pure_line_121`: 254 line charts, 9,625 ground-truth values) from `llamaindex/ParseBench-2@66b38304` and scored both our blind end-to-end zero-cache run (`DeepChart 9/Dec`, commit `7978a05`, pure-CPU `c4d-standard-16`) and all 9 published ParseBench 2 competitors using the **unmodified upstream `chart_next.py`** (`run-llama/ParseBench@0725051c`).
+To evaluate DeepChart transparently against the published ParseBench 2 baselines without distorting scope, we isolated the **121 pure-line PDF pages** (`pure_line_121`: 254 line charts, 9,625 ground-truth values) from `llamaindex/ParseBench-2@66b38304` and scored both our blind end-to-end zero-cache run (**DeepChart by CVIL**) and all 9 published ParseBench 2 competitors using the **unmodified upstream `chart_next.py`** (`run-llama/ParseBench@0725051c`).
 
 ### Reproducible Results (`pure_line_121`, Official `chart_next.py`)
 
 | Rank | System | All 121 Pure-Line | Single-Line (71) | Single Unlab (63) | Multi-Line (50) | Median Latency | Cost / Page |
 |---:|---|---:|---:|---:|---:|---:|---:|
 | 1 | LlamaParse (Agentic Plus) | 92.45 | 93.07 | 93.85 | 91.56 | 25.65 s | `$0.0563` |
-| **2** | **DeepChart 9/Dec (`7978a05`)** | **88.23** | **92.09** | **92.57** | **82.75** | **10.34 s** | **`$0.0035`** |
+| **2** | **DeepChart** | **88.23** | **92.09** | **92.57** | **82.75** | **10.34 s** | **`$0.0030`** *(list/chart)* |
 | 3 | Reducto (agentic) | 84.43 | 89.20 | 89.59 | 77.67 | 14.56 s | `$0.0300` |
 | 4 | Pulse (Ultra 2) | 81.16 | 88.54 | 89.01 | 70.69 | 30.87 s | `$0.0150` |
 | 5 | Extend (Parse Light) | 80.61 | 89.49 | 89.15 | 68.01 | 10.57 s | `$0.0063` |

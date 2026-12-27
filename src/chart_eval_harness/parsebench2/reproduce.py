@@ -1,4 +1,4 @@
-"""Reproduce DeepChart 9/Dec (7978a05) #2 ParseBench 2 pure-line score in 1 command."""
+"""Reproduce DeepChart #2 ParseBench 2 pure-line score in 1 command."""
 from __future__ import annotations
 
 import json
@@ -30,7 +30,7 @@ def reproduce_parsebench2(
     blind_inputs = json.loads((data_dir / "pure_line_blind_inputs.json").read_text(encoding="utf-8"))
     page_ids = [row["page_id"] for row in blind_inputs["pages"]]
 
-    res_path = results_jsonl or (data_dir / "deepchart_7978a05_results.jsonl")
+    res_path = results_jsonl or (data_dir / "deepchart_results.jsonl")
     preds_by_id: dict[str, str] = {}
     for line in res_path.read_text(encoding="utf-8").splitlines():
         if not line.strip():
@@ -47,17 +47,17 @@ def reproduce_parsebench2(
 
     scored = evaluate_predictions(preds_by_id, gt_by_id, page_ids, cn)
     competitors = json.loads((data_dir / "competitors_baseline_121.json").read_text(encoding="utf-8"))
-    run_summary = json.loads((data_dir / "deepchart_7978a05_run_summary.json").read_text(encoding="utf-8"))
+    run_summary = json.loads((data_dir / "deepchart_run_summary.json").read_text(encoding="utf-8"))
 
     leaderboard = [
         {
-            "system": "DeepChart 9/Dec (7978a05)",
+            "system": "DeepChart",
             "pure_line_121": scored["scores"]["pure_line_121"]["mean"],
             "single_line_71": scored["scores"]["single_line_71"]["mean"],
             "single_unlab_line_63": scored["scores"]["single_unlab_line_63"]["mean"],
             "multi_line_50": scored["scores"]["multi_line_50"]["mean"],
             "median_latency_s": run_summary["page_latency_s"]["median"],
-            "cost_per_page_usd": run_summary["api_cost_usd"]["mean_per_page"],
+            "cost_per_page_usd": run_summary["list_price_usd_per_chart"],
         }
     ]
     for name, cdata in competitors["competitors"].items():
